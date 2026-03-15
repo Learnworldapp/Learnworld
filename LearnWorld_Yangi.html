@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LearnWorld Ultimate</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#05050f;--card:#0d0d1f;--card2:#111126;--glass:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.12);
+  --p:#7C6AF5;--p2:#A855F7;--acc:#F0C040;--grn:#22D3A5;--red:#F45757;--ora:#FF7A30;--sky:#38BDF8;
+  --text:#F0EEFF;--muted:#8B87B0;--muted2:#5B5880;
+  --glow:0 0 40px rgba(124,106,245,0.25);
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px;--r24:24px;
+}
+.light{
+  --bg:#F5F4FF;--card:#fff;--card2:#f0effd;--glass:rgba(0,0,0,0.03);
+  --border:rgba(92,80,200,0.12);--border2:rgba(92,80,200,0.2);
+  --text:#1a1535;--muted:#6B6490;--muted2:#9896b8;
+}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{height:100%;font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;position:fixed;width:100%;transition:background .4s,color .4s}
+.bg-mesh{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-mesh::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,245,0.12) 0%,transparent 70%);top:-200px;right:-200px;animation:drift 20s ease-in-out infinite}
+.bg-mesh::after{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,0.1) 0%,transparent 70%);bottom:-150px;left:-150px;animation:drift 25s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.05)}66%{transform:translate(-20px,30px) scale(.95)}}
+.scr{display:none;height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
+.scr.on{display:block;animation:screenIn .35s cubic-bezier(.4,0,.2,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* LANG SELECT SCREEN */
+#langsel.on{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;gap:0;text-align:center}
+.lang-orb{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));margin:0 auto 1.2rem;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 0 60px rgba(124,106,245,.5);animation:orbPulse 3s ease-in-out infinite}
+@keyframes orbPulse{0%,100%{box-shadow:0 0 40px rgba(124,106,245,.4),0 0 80px rgba(124,106,245,.2)}50%{box-shadow:0 0 60px rgba(124,106,245,.7),0 0 120px rgba(124,106,245,.3)}}
+.lang-title{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,6vw,2.8rem);font-weight:800;background:linear-gradient(135deg,#fff 0%,var(--p) 50%,var(--p2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.3rem}
+.lang-sub{color:var(--muted);font-size:.88rem;margin-bottom:1.5rem}
+.lang-search{width:100%;max-width:380px;padding:.7rem 1rem;border:1.5px solid var(--border2);border-radius:var(--r12);background:var(--card2);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:.95rem;outline:none;margin-bottom:1rem}
+.lang-search:focus{border-color:var(--p)}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:400px;max-height:50vh;overflow-y:auto;padding:4px}
+.lang-item{padding:.75rem .5rem;border:1.5px solid var(--border);border-radius:var(--r12);cursor:pointer;transition:all .2s;text-align:center;font-weight:600;font-size:.82rem;background:var(--card)}
+.lang-item:hover,.lang-item.sel{border-color:var(--p);background:rgba(124,106,245,.15);color:var(--text)}
+.lang-flag{font-size:1.5rem;display:block;margin-bottom:.25rem}
+.lang-name{font-size:.72rem;color:var(--muted)}
+
+/* SPLASH */
+#splash.on{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:2rem;gap:0}
+.splash-orb{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center;font-size:3rem;box-shadow:0 0 80px rgba(124,106,245,.5);animation:orbPulse 3s ease-in-out infinite}
+.splash-title{font-family:'Syne',sans-serif;font-size:clamp(2.2rem,8vw,3.5rem);font-weight:800;background:linear-gradient(135deg,#fff 0%,var(--p) 50%,var(--p2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.4rem;line-height:1.1}
+.splash-sub{color:var(--muted);font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3rem;font-weight:500}
+.splash-stats{display:flex;gap:2rem;margin-bottom:3rem;flex-wrap:wrap;justify-content:center}
+.sstat{text-align:center}
+.sstat-n{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--text)}
+.sstat-l{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:2px}
+.splash-btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px}
+.floating-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fp{position:absolute;border-radius:50%;animation:fpFloat var(--fd,6s) ease-in-out infinite var(--fdl,0s)}
+@keyframes fpFloat{0%,100%{transform:translateY(0) rotate(0deg);opacity:.6}50%{transform:translateY(-30px) rotate(180deg);opacity:1}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:.78rem 1.6rem;border-radius:var(--r12);font-weight:700;font-size:.9rem;cursor:pointer;border:none;font-family:'Space Grotesk',sans-serif;line-height:1;transition:all .2s;text-decoration:none;position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,transparent 100%);pointer-events:none}
+.btn-glow{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 4px 24px rgba(124,106,245,.5)}
+.btn-glow:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(124,106,245,.7)}
+.btn-glow:active{transform:scale(.97)}
+.btn-glass{background:var(--glass);color:var(--text);border:1.5px solid var(--border2);backdrop-filter:blur(10px)}
+.btn-glass:hover{background:rgba(255,255,255,.08);border-color:var(--p)}
+.btn-outline{background:transparent;color:var(--p);border:1.5px solid var(--p)}
+.btn-outline:hover{background:var(--p);color:#fff}
+.btn-danger{background:rgba(244,87,87,.15);color:var(--red);border:1px solid rgba(244,87,87,.3)}
+.btn-acc{background:linear-gradient(135deg,var(--acc),var(--ora));color:#1a0a00;font-weight:800}
+.btn-grn{background:linear-gradient(135deg,var(--grn),var(--sky));color:#002a1a;font-weight:800}
+.btn-sm{padding:.5rem 1rem;font-size:.8rem;border-radius:var(--r8)}
+.btn-xs{padding:.35rem .75rem;font-size:.74rem;border-radius:6px}
+
+/* ONBOARD */
+#onboard.on{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:var(--bg);position:relative}
+.ob-wrap{width:100%;max-width:380px;position:relative;z-index:1}
+.ob-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r24);padding:2rem;animation:screenIn .35s ease}
+.ob-step-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.ob-step-num{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);font-weight:700}
+.ob-prog-bar{height:3px;background:var(--border);border-radius:2px;flex:1;margin-left:1rem;overflow:hidden}
+.ob-prog-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:2px;transition:width .4s ease}
+.ob-emoji-big{font-size:3rem;margin-bottom:.8rem;display:block;text-align:center}
+.ob-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:.4rem;text-align:center}
+.ob-sub{color:var(--muted);font-size:.85rem;text-align:center;margin-bottom:1.6rem;line-height:1.6}
+.ob-list{display:flex;flex-direction:column;gap:8px}
+.ob-item{padding:.85rem 1rem;border:1.5px solid var(--border);border-radius:var(--r12);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;font-weight:600;font-size:.9rem}
+.ob-item:hover,.ob-item.sel{border-color:var(--p);background:rgba(124,106,245,.1);color:var(--text)}
+.ob-item.sel{border-color:var(--p2)}
+.ob-item-ic{font-size:1.3rem;width:32px;text-align:center;flex-shrink:0}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ob-grid-item{padding:.9rem;border:1.5px solid var(--border);border-radius:var(--r12);cursor:pointer;transition:all .2s;text-align:center;font-weight:600;font-size:.82rem;line-height:1.4}
+.ob-grid-item:hover,.ob-grid-item.sel{border-color:var(--p);background:rgba(124,106,245,.1)}
+
+/* AUTH */
+#auth.on{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:1.5rem;background:var(--bg);position:relative}
+.auth-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r24);padding:2rem 1.8rem;width:100%;max-width:380px;box-shadow:var(--glow)}
+.auth-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:1.5rem}
+.auth-logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.auth-logo-text{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800}
+.auth-logo-text span{color:var(--p)}
+.auth-title{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:.25rem;text-align:center}
+.auth-sub{color:var(--muted);font-size:.84rem;text-align:center;margin-bottom:1.5rem}
+.fg{margin-bottom:.9rem}
+.fl{font-size:.78rem;font-weight:700;margin-bottom:.35rem;display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fi{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--r12);font-size:.93rem;font-family:'Space Grotesk',sans-serif;outline:none;background:var(--card2);color:var(--text);transition:border .2s}
+.fi:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,106,245,.15)}
+.av-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:.6rem 0}
+.av-btn{width:44px;height:44px;border-radius:10px;font-size:1.4rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;background:var(--card2);transition:all .2s}
+.av-btn.sel{border-color:var(--p);background:rgba(124,106,245,.2);transform:scale(1.1)}
+.auth-switch{text-align:center;font-size:.84rem;color:var(--muted);margin-top:.8rem}
+.auth-switch span{color:var(--p);font-weight:700;cursor:pointer}
+
+/* TOP NAV */
+.topnav{background:var(--card);border-bottom:1px solid var(--border);padding:.7rem 1rem;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:200;backdrop-filter:blur(20px)}
+.nav-logo{display:flex;align-items:center;gap:7px;flex:1}
+.nav-logo-ic{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;align-items:center;justify-content:center;font-size:1rem}
+.nav-logo-tx{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800}
+.nav-logo-tx span{color:var(--p)}
+.nav-chips{display:flex;gap:6px}
+.nchip{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:50px;font-weight:700;font-size:.75rem;background:var(--card2);border:1px solid var(--border)}
+.nchip-fire{color:var(--ora)}
+.nchip-xp{color:var(--grn)}
+.nav-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{width:32px;height:32px;border-radius:8px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:all .2s}
+.icon-btn:hover{border-color:var(--p);background:rgba(124,106,245,.1)}
+.nav-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;border:2px solid var(--p);flex-shrink:0}
+
+/* PAGE BODY */
+.pbody{padding:1rem;max-width:680px;margin:0 auto;padding-bottom:90px}
+
+/* HERO CARD */
+.hero{background:linear-gradient(135deg,#1a0a3e 0%,#2d0b5e 40%,#0f2a4a 100%);border-radius:var(--r20);padding:1.5rem;margin-bottom:1rem;position:relative;overflow:hidden;border:1px solid rgba(124,106,245,.3)}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+.hero-greet{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:#fff}
+.hero-msg{color:rgba(255,255,255,.65);font-size:.84rem;margin-top:.2rem}
+.hero-rank-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:.35rem .8rem;font-size:.75rem;font-weight:700;color:#fff;backdrop-filter:blur(10px);white-space:nowrap}
+.daily-bar-wrap{margin-top:.8rem}
+.daily-bar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.daily-bar-label{font-size:.7rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.daily-bar-pct{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--acc);font-weight:700}
+.pbar-outer{height:8px;background:rgba(255,255,255,.12);border-radius:50px;overflow:hidden}
+.pbar-inner{height:100%;background:linear-gradient(90deg,var(--acc),var(--ora));border-radius:50px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.qa-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);padding:1rem;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.qa-card:hover{border-color:var(--p);transform:translateY(-2px);box-shadow:var(--glow)}
+.qa-card:active{transform:scale(.97)}
+.qa-card.battle{background:linear-gradient(135deg,rgba(244,87,87,.1),rgba(255,122,48,.1));border-color:rgba(244,87,87,.3)}
+.qa-card.live{background:linear-gradient(135deg,rgba(34,211,165,.1),rgba(56,189,248,.1));border-color:rgba(34,211,165,.3)}
+.qa-card-ic{font-size:1.7rem;margin-bottom:.4rem}
+.qa-card-name{font-weight:700;font-size:.88rem;margin-bottom:.15rem}
+.qa-card-desc{font-size:.73rem;color:var(--muted)}
+.live-dot{width:7px;height:7px;background:var(--grn);border-radius:50%;display:inline-block;animation:blink 1.5s infinite;margin-right:3px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* COURSES */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.sec-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800}
+.sec-link{font-size:.78rem;color:var(--p);font-weight:700;cursor:pointer}
+.courses-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);padding:.9rem;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.ccard:hover{border-color:var(--p);transform:translateY(-2px)}
+.ccard:active{transform:scale(.97)}
+.ccard-badge{position:absolute;top:7px;right:7px;background:var(--acc);color:#1a0a00;font-size:.6rem;font-weight:800;padding:2px 7px;border-radius:50px}
+.ccard-icon{font-size:1.8rem;margin-bottom:.35rem}
+.ccard-name{font-weight:700;font-size:.86rem;margin-bottom:.15rem}
+.ccard-lvl{font-size:.7rem;color:var(--muted);margin-bottom:.6rem}
+.ccard-stats{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.ccard-xp{font-size:.68rem;font-family:'JetBrains Mono',monospace;color:var(--grn);font-weight:700}
+.ccard-acc{font-size:.68rem;color:var(--muted)}
+.mbar{height:4px;background:rgba(255,255,255,.08);border-radius:50px;overflow:hidden}
+.mfill{height:100%;border-radius:50px}
+.g1{background:linear-gradient(90deg,#7C6AF5,#A855F7)}
+.g2{background:linear-gradient(90deg,#FF7A30,#F0C040)}
+.g3{background:linear-gradient(90deg,#22D3A5,#38BDF8)}
+.g4{background:linear-gradient(90deg,#F45757,#FF7A30)}
+.g5{background:linear-gradient(90deg,#A855F7,#F45757)}
+
+/* STATS PANEL */
+.stats-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r20);padding:1.2rem;margin-bottom:1rem}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat-box{text-align:center;padding:.7rem .3rem;background:var(--card2);border-radius:var(--r12)}
+.stat-n{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800}
+.stat-l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;font-weight:600}
+.stat-acc{background:linear-gradient(135deg,var(--p),var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-str{color:var(--ora)}
+.stat-xp{color:var(--grn)}
+.stat-wins{color:var(--acc)}
+
+/* LESSON */
+.lesson-nav{display:flex;align-items:center;gap:10px;padding:.75rem 1rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10;backdrop-filter:blur(20px)}
+.lback{width:32px;height:32px;border-radius:8px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;flex-shrink:0}
+.lpbar-wrap{flex:1;height:6px;background:var(--border);border-radius:50px;overflow:hidden}
+.lpbar-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:50px;transition:width .4s ease}
+.lhrt{font-size:1rem}
+.lhrt.lost{filter:grayscale(1);opacity:.3}
+.lbody{padding:1rem;max-width:640px;margin:0 auto;padding-bottom:3rem}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r20);padding:1.4rem;margin-bottom:1rem}
+.q-tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:.8rem}
+.q-time-bar{height:4px;background:var(--border);border-radius:50px;overflow:hidden;margin-bottom:1rem}
+.q-time-fill{height:100%;background:linear-gradient(90deg,var(--grn),var(--acc));border-radius:50px;transition:width .1s linear}
+.q-txt{font-size:1.1rem;font-weight:700;line-height:1.5;margin-bottom:1.2rem}
+.opts-list{display:flex;flex-direction:column;gap:8px}
+.opt{width:100%;padding:.85rem 1rem;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card2);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:.93rem;font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:all .18s}
+.opt:hover{border-color:var(--p);background:rgba(124,106,245,.08)}
+.opt.ok{border-color:var(--grn);background:rgba(34,211,165,.12);color:var(--grn)}
+.opt.no{border-color:var(--red);background:rgba(244,87,87,.12);color:var(--red)}
+.opt-letter{width:26px;height:26px;border-radius:7px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-family:'JetBrains Mono',monospace;font-weight:700;flex-shrink:0}
+.fb-banner{padding:.7rem 1rem;border-radius:var(--r12);font-weight:700;font-size:.88rem;margin-top:.8rem;display:none}
+.fb-banner.ok{display:block;background:rgba(34,211,165,.12);border:1px solid rgba(34,211,165,.3);color:var(--grn)}
+.fb-banner.no{display:block;background:rgba(244,87,87,.12);border:1px solid rgba(244,87,87,.3);color:var(--red)}
+.finish-card{text-align:center;padding:2rem 1rem}
+.finish-ring{font-size:4rem;margin-bottom:1rem}
+.finish-title{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:.3rem}
+.finish-sub{color:var(--muted);font-size:.88rem;margin-bottom:1.5rem}
+.finish-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.fin-stat{background:var(--card2);border-radius:var(--r12);padding:.8rem}
+.fin-stat-n{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.2rem}
+.fin-stat-l{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* VIDEO LESSONS */
+#videos.on{display:block}
+.vid-hero{background:linear-gradient(135deg,#0a0020,#1a0040,#001a30);padding:1.5rem 1rem 3rem;text-align:center;border-bottom:1px solid var(--border)}
+.vid-hero-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.25rem}
+.vid-hero-sub{font-size:.82rem;color:var(--muted)}
+.vid-tabs{display:flex;background:var(--card);margin:-1.6rem 1rem 1rem;border-radius:var(--r12);border:1px solid var(--border);overflow:hidden;flex-wrap:nowrap;overflow-x:auto}
+.vid-tab{flex:0 0 auto;padding:.6rem .9rem;text-align:center;font-weight:700;font-size:.76rem;cursor:pointer;transition:all .2s;color:var(--muted);border-right:1px solid var(--border);white-space:nowrap}
+.vid-tab:last-child{border-right:none}
+.vid-tab.act{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff}
+.vid-body{padding:0 1rem 90px}
+.vid-grid{display:grid;gap:10px}
+.vid-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);overflow:hidden;cursor:pointer;transition:all .22s}
+.vid-card:hover{border-color:var(--p);transform:translateY(-2px)}
+.vid-thumb{width:100%;height:160px;background:linear-gradient(135deg,var(--card2),var(--bg));position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vid-thumb-img{width:100%;height:100%;object-fit:cover}
+.vid-play-btn{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.7);border:3px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:1.4rem;backdrop-filter:blur(4px);transition:transform .2s}
+.vid-card:hover .vid-play-btn{transform:scale(1.1)}
+.vid-duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.8);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:5px}
+.vid-level-badge{position:absolute;top:8px;left:8px;font-size:.64rem;font-weight:800;padding:3px 8px;border-radius:50px}
+.vid-level-badge.beginner{background:rgba(34,211,165,.9);color:#002a1a}
+.vid-level-badge.intermediate{background:rgba(240,192,64,.9);color:#1a0a00}
+.vid-level-badge.advanced{background:rgba(244,87,87,.9);color:#fff}
+.vid-info{padding:.85rem}
+.vid-title{font-weight:700;font-size:.9rem;margin-bottom:.35rem;line-height:1.4}
+.vid-meta{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted)}
+.vid-channel{font-weight:600;color:var(--p)}
+.vid-player-wrap{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.95);flex-direction:column;align-items:center;justify-content:center}
+.vid-player-wrap.open{display:flex}
+.vid-player-close{position:absolute;top:1rem;right:1rem;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vid-player-iframe{width:100%;max-width:800px;aspect-ratio:16/9;border:none;border-radius:var(--r16)}
+.vid-player-info{color:#fff;padding:1rem;text-align:center;max-width:600px}
+
+/* LEADERBOARD */
+#leaderboard.on{display:block}
+.lb-hero{background:linear-gradient(135deg,#1a0830,#0a1a3f);padding:1.8rem 1rem 3.2rem;text-align:center;border-bottom:1px solid var(--border)}
+.lb-hero-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.25rem}
+.lb-hero-sub{font-size:.82rem;color:var(--muted)}
+.lb-timer-card{background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:var(--r12);padding:.7rem 1rem;display:inline-flex;align-items:center;gap:8px;margin-top:.8rem}
+.lb-timer-txt{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700;color:var(--acc)}
+.lb-tabs{display:flex;background:var(--card);margin:-1.6rem 1rem 1rem;border-radius:var(--r12);border:1px solid var(--border);overflow:hidden}
+.lb-tab{flex:1;padding:.6rem;text-align:center;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;color:var(--muted);border-right:1px solid var(--border)}
+.lb-tab:last-child{border-right:none}
+.lb-tab.act{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff}
+.lb-body{padding:0 1rem 90px}
+.lb-online-bar{display:flex;align-items:center;gap:8px;margin-bottom:.8rem;padding:.5rem .8rem;background:var(--card2);border-radius:var(--r8);font-size:.78rem;color:var(--muted);font-weight:600}
+.lb-main{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);overflow:hidden}
+.lb-row{display:flex;align-items:center;gap:10px;padding:.75rem 1rem;border-bottom:1px solid var(--border);transition:background .2s}
+.lb-row:last-child{border-bottom:none}
+.lb-row:hover{background:var(--card2)}
+.lb-row.me{background:linear-gradient(90deg,rgba(124,106,245,.12),transparent)!important;border-left:3px solid var(--p)!important}
+.lb-rank{width:26px;text-align:center;font-weight:800;font-size:.85rem;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.lb-rank.r1{color:#FFD700;font-size:1.1rem}
+.lb-rank.r2{color:#C0C0C0;font-size:1rem}
+.lb-rank.r3{color:#CD7F32}
+.lb-av{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;background:var(--card2);flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:700;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-meta{display:flex;gap:5px;margin-top:2px;flex-wrap:wrap}
+.lb-chip{font-size:.62rem;padding:1px 6px;border-radius:50px;font-weight:700}
+.lc-online{background:rgba(34,211,165,.15);color:var(--grn);border:1px solid rgba(34,211,165,.3)}
+.lc-streak{background:rgba(255,122,48,.15);color:var(--ora)}
+.lc-battle{background:rgba(124,106,245,.15);color:var(--p)}
+.lb-right{text-align:right}
+.lb-xp{font-weight:800;font-size:.88rem;color:var(--p);font-family:'JetBrains Mono',monospace}
+.lb-acc{font-size:.7rem;color:var(--muted);margin-top:1px}
+.lb-my-pos{text-align:center;padding:.8rem;font-size:.8rem;color:var(--muted);font-weight:600}
+.rank-chip{font-size:.6rem;padding:1px 5px;border-radius:50px;font-weight:700}
+.rc-bronze{background:rgba(205,127,50,.15);color:#CD7F32}
+.rc-silver{background:rgba(192,192,192,.15);color:#aaa}
+.rc-gold{background:rgba(255,215,0,.15);color:#FFD700}
+.rc-diamond{background:rgba(56,189,248,.15);color:var(--sky)}
+.rc-master{background:rgba(168,85,247,.15);color:var(--p2)}
+
+/* BATTLE */
+#battle.on{display:block}
+.battle-hero{background:linear-gradient(135deg,#1a0010,#3a0020,#1a0010);padding:1.5rem 1rem;text-align:center;border-bottom:1px solid rgba(244,87,87,.2)}
+.battle-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--red);margin-bottom:.3rem}
+.battle-sub{font-size:.84rem;color:var(--muted)}
+.battle-body{padding:1rem;padding-bottom:90px;max-width:680px;margin:0 auto}
+.battle-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.2rem}
+.bmode{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r20);padding:1.2rem;cursor:pointer;transition:all .22s;text-align:center;position:relative;overflow:hidden}
+.bmode::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.bmode.vs::before{background:linear-gradient(135deg,rgba(244,87,87,.1),rgba(255,122,48,.1))}
+.bmode.quiz::before{background:linear-gradient(135deg,rgba(124,106,245,.1),rgba(168,85,247,.1))}
+.bmode.speed::before{background:linear-gradient(135deg,rgba(240,192,64,.1),rgba(255,122,48,.1))}
+.bmode.collab::before{background:linear-gradient(135deg,rgba(34,211,165,.1),rgba(56,189,248,.1))}
+.bmode:hover::before,.bmode.sel::before{opacity:1}
+.bmode:hover,.bmode.sel{border-color:var(--p);transform:translateY(-2px)}
+.bmode-ic{font-size:2rem;margin-bottom:.5rem}
+.bmode-name{font-weight:800;font-size:.9rem;margin-bottom:.2rem}
+.bmode-desc{font-size:.73rem;color:var(--muted)}
+.bmode-badge{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:.6rem;font-weight:800;padding:2px 7px;border-radius:50px}
+.waiting-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r20);padding:1.8rem;text-align:center;margin-bottom:1rem}
+.waiting-spinner{width:60px;height:60px;border:3px solid var(--border);border-top-color:var(--p);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vs-screen{display:none}
+.vs-screen.active{display:block}
+.vs-bar{display:flex;align-items:center;gap:10px;margin-bottom:.8rem}
+.vs-player{flex:1;text-align:center}
+.vs-av{font-size:2rem;margin-bottom:.3rem}
+.vs-name{font-weight:700;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-score{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-top:.2rem}
+.vs-divider{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--red);flex-shrink:0}
+.vs-prog{height:6px;background:var(--border);border-radius:50px;margin-bottom:1rem;overflow:hidden}
+.vs-prog-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:50px;transition:width .5s ease}
+
+/* PROFILE */
+#profile.on{display:block}
+.prof-hero{background:linear-gradient(135deg,#0d0025,#1a0040,#001020);padding:2rem 1rem 2.5rem;text-align:center;border-bottom:1px solid var(--border)}
+.prof-av-wrap{position:relative;display:inline-block;margin-bottom:.7rem}
+.prof-av-ic{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto;border:3px solid rgba(124,106,245,.5)}
+.prof-level-badge{position:absolute;bottom:-4px;right:-4px;background:linear-gradient(135deg,var(--acc),var(--ora));color:#1a0a00;font-size:.65rem;font-weight:800;padding:2px 8px;border-radius:50px}
+.prof-name{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.15rem}
+.prof-handle{font-size:.8rem;color:var(--muted);margin-bottom:.5rem}
+.prof-rank-badge{display:inline-block;background:rgba(240,192,64,.15);border:1px solid rgba(240,192,64,.3);color:var(--acc);font-size:.78rem;font-weight:700;padding:.3rem .9rem;border-radius:50px;margin-bottom:1rem}
+.prof-stats-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.pst{text-align:center}
+.pst-n{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800}
+.pst-l{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:1px;font-weight:600}
+.prof-body{padding:1rem;max-width:680px;margin:0 auto;padding-bottom:90px}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r20);padding:1.2rem;margin-bottom:.8rem}
+.pcard-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.km-chart{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.km-bar-wrap{text-align:center}
+.km-bar-bg{height:80px;background:var(--card2);border-radius:6px;position:relative;overflow:hidden;margin-bottom:.3rem}
+.km-bar-fill{position:absolute;bottom:0;width:100%;border-radius:6px;transition:height 1s ease}
+.km-bar-label{font-size:.62rem;color:var(--muted);font-weight:600}
+.accuracy-ring{position:relative;width:100px;flex-shrink:0}
+.acc-ring-svg{width:100%;transform:rotate(-90deg)}
+.acc-ring-bg{fill:none;stroke:var(--border);stroke-width:8}
+.acc-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.acc-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.acc-ring-pct{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800}
+.acc-ring-lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.badges-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bdg{text-align:center}
+.bdg-ic{width:50px;height:50px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto .4rem;border:1.5px solid var(--border);transition:all .2s}
+.bdg-ic.earned{border-color:var(--acc);background:rgba(240,192,64,.1);box-shadow:0 0 15px rgba(240,192,64,.3)}
+.bdg-ic.locked{filter:grayscale(1);opacity:.4}
+.bdg-nm{font-size:.62rem;color:var(--muted);font-weight:600;line-height:1.3}
+.stng-row{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.stng-left{font-size:.88rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.toggle{width:44px;height:24px;border-radius:50px;background:var(--border);position:relative;cursor:pointer;transition:background .3s;flex-shrink:0}
+.toggle.on{background:var(--p)}
+.toggle-k{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:transform .3s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle.on .toggle-k{transform:translateX(20px)}
+
+/* BOTTOM NAV */
+.bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);z-index:300;backdrop-filter:blur(20px);padding-bottom:env(safe-area-inset-bottom,.5rem)}
+.bnav.hide{display:none}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem .3rem;cursor:pointer;transition:all .2s;position:relative}
+.bni-ic{font-size:1.3rem;margin-bottom:.15rem;transition:transform .2s}
+.bni-lb{font-size:.62rem;font-weight:700;color:var(--muted);transition:color .2s;text-transform:uppercase;letter-spacing:.04em}
+.bni.act .bni-ic{transform:scale(1.15)}
+.bni.act .bni-lb{color:var(--p)}
+.bni-badge{position:absolute;top:6px;right:calc(50% - 18px);background:var(--red);color:#fff;width:8px;height:8px;border-radius:50%;font-size:0;display:none}
+.bni-badge.show{display:block;animation:blink 1.5s infinite}
+
+/* TOASTS / OVERLAYS */
+#toast{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(20px);background:rgba(20,20,40,.95);color:#fff;padding:.65rem 1.2rem;border-radius:50px;font-size:.84rem;font-weight:600;z-index:1000;opacity:0;transition:all .3s;pointer-events:none;backdrop-filter:blur(10px);border:1px solid var(--border2);white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#xppop{position:fixed;top:80px;right:16px;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--grn);pointer-events:none;z-index:500;display:none}
+@keyframes popIn{0%{opacity:0;transform:translateY(0) scale(.5)}50%{opacity:1;transform:translateY(-20px) scale(1.2)}100%{opacity:0;transform:translateY(-40px) scale(1)}}
+#combo-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:600;opacity:0;transition:opacity .3s}
+#combo-pop.show{opacity:1}
+#combo-n{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--acc);text-shadow:0 0 30px rgba(240,192,64,.6)}
+
+/* AI ASSISTANT */
+#assistant.on{display:block}
+.ai-hero{background:linear-gradient(135deg,#050020,#150035,#003015);padding:1.5rem 1rem 3rem;text-align:center;border-bottom:1px solid var(--border)}
+.ai-hero-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.25rem;background:linear-gradient(135deg,var(--p),var(--grn));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ai-hero-sub{font-size:.82rem;color:var(--muted)}
+.ai-body{padding:1rem;max-width:680px;margin:0 auto;padding-bottom:90px;display:flex;flex-direction:column;height:calc(100vh - 140px)}
+.ai-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:.5rem}
+.ai-msg{max-width:85%;padding:.9rem 1.1rem;border-radius:var(--r16);line-height:1.6;font-size:.88rem;animation:screenIn .2s ease}
+.ai-msg.user{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.ai-msg.bot{background:var(--card);border:1px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.ai-msg.thinking{opacity:.7}
+.ai-input-row{display:flex;gap:8px;padding-top:.8rem;border-top:1px solid var(--border)}
+.ai-input{flex:1;padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card2);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:.9rem;outline:none;resize:none;height:46px;max-height:120px;overflow-y:auto}
+.ai-input:focus{border-color:var(--p)}
+.ai-send{width:46px;height:46px;border-radius:var(--r12);background:linear-gradient(135deg,var(--p),var(--p2));border:none;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.ai-send:hover{transform:scale(1.05)}
+.ai-send:disabled{opacity:.5;cursor:not-allowed}
+.ai-quick-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.8rem}
+.ai-quick{padding:.4rem .9rem;border:1.5px solid var(--border);border-radius:50px;font-size:.76rem;font-weight:600;cursor:pointer;background:var(--card2);color:var(--text);transition:all .2s;white-space:nowrap}
+.ai-quick:hover{border-color:var(--p);background:rgba(124,106,245,.1)}
+.ai-subject-filter{display:flex;gap:6px;overflow-x:auto;padding-bottom:.5rem;margin-bottom:.8rem}
+.ai-sf{padding:.35rem .9rem;border:1.5px solid var(--border);border-radius:50px;font-size:.74rem;font-weight:700;cursor:pointer;background:var(--card2);color:var(--muted);transition:all .2s;white-space:nowrap;flex-shrink:0}
+.ai-sf.act{background:linear-gradient(135deg,var(--p),var(--p2));border-color:transparent;color:#fff}
+
+/* XP MILESTONE POPUP */
+.milestone-popup{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.8);backdrop-filter:blur(10px)}
+.milestone-popup.open{display:flex}
+.milestone-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r24);padding:2.5rem;text-align:center;max-width:300px;animation:screenIn .4s ease}
+.milestone-emoji{font-size:4rem;margin-bottom:1rem}
+.milestone-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.5rem}
+.milestone-sub{color:var(--muted);font-size:.85rem;margin-bottom:1.5rem}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div id="toast"></div>
+<div id="xppop">+XP ✨</div>
+<div id="combo-pop"><div id="combo-n">3x</div><div style="font-size:.8rem;color:var(--acc);font-weight:700">COMBO!</div></div>
+<div class="milestone-popup" id="milestone-popup">
+  <div class="milestone-card">
+    <div class="milestone-emoji" id="ms-emoji">🎉</div>
+    <div class="milestone-title" id="ms-title">Yangi daraja!</div>
+    <div class="milestone-sub" id="ms-sub">Tabriklaymiz!</div>
+    <button class="btn btn-glow" style="width:100%" onclick="closeMilestone()">Davom ▶</button>
+  </div>
+</div>
+
+<!-- VIDEO PLAYER OVERLAY -->
+<div class="vid-player-wrap" id="vid-player-wrap">
+  <button class="vid-player-close" onclick="closeVideoPlayer()">✕</button>
+  <iframe id="vid-player-iframe" class="vid-player-iframe" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+  <div class="vid-player-info">
+    <div id="vid-player-title" style="font-weight:700;font-size:1rem;margin-bottom:.3rem"></div>
+    <div id="vid-player-meta" style="font-size:.8rem;opacity:.6"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  LANGUAGE SELECTION SCREEN         -->
+<!-- ═══════════════════════════════════ -->
+<div id="langsel" class="scr">
+  <div class="floating-particles" id="fp-lang"></div>
+  <div class="lang-orb">🌍</div>
+  <div class="lang-title" id="lang-title">Tilni tanlang</div>
+  <div class="lang-sub" id="lang-sub">Choose your language • Выберите язык • اختر لغتك</div>
+  <input type="text" class="lang-search" id="lang-search" placeholder="🔍 Qidirish..." oninput="filterLangs(this.value)">
+  <div class="lang-grid" id="lang-grid"></div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  SPLASH                            -->
+<!-- ═══════════════════════════════════ -->
+<div id="splash" class="scr">
+  <div class="floating-particles" id="fp"></div>
+  <div class="splash-orb">🌍</div>
+  <div class="splash-title">LearnWorld</div>
+  <div class="splash-sub" id="splash-tagline">Ultimate Learning Platform</div>
+  <div class="splash-stats">
+    <div class="sstat"><div class="sstat-n" id="sp-users">0</div><div class="sstat-l" id="sp-ul">Foydalanuvchi</div></div>
+    <div class="sstat"><div class="sstat-n" id="sp-battles">0</div><div class="sstat-l" id="sp-bl">Janglar</div></div>
+    <div class="sstat"><div class="sstat-n" id="sp-online">0</div><div class="sstat-l" id="sp-ol">Online</div></div>
+  </div>
+  <div class="splash-btns">
+    <button class="btn btn-glow" onclick="go('onboard')" id="sp-start">Boshlash 🚀</button>
+    <button class="btn btn-glass" onclick="go('auth','login')" id="sp-login">Kirish</button>
+    <button class="btn btn-outline btn-sm" onclick="go('langsel')" id="sp-changelang">🌍 Tilni o'zgartirish</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  ONBOARD                           -->
+<!-- ═══════════════════════════════════ -->
+<div id="onboard" class="scr">
+  <div class="ob-wrap">
+    <div class="ob-card">
+      <div class="ob-step-head">
+        <span class="ob-step-num" id="ob-step-num">01/04</span>
+        <div class="ob-prog-bar"><div class="ob-prog-fill" id="ob-prog" style="width:25%"></div></div>
+      </div>
+      <div id="ob-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  AUTH                              -->
+<!-- ═══════════════════════════════════ -->
+<div id="auth" class="scr">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🌍</div>
+      <div class="auth-logo-text">Learn<span>World</span></div>
+    </div>
+    <div class="auth-title" id="at">Hisob yaratish</div>
+    <div class="auth-sub" id="as">Dunyoni o'rganishni boshlang!</div>
+    <div id="reg-f">
+      <div class="fg">
+        <label class="fl" id="fl-name">Ismingiz</label>
+        <input class="fi" id="rn" type="text" placeholder="Ismingizni kiriting">
+      </div>
+      <div class="fg">
+        <label class="fl" id="fl-avatar">Avatar tanlang</label>
+        <div class="av-grid" id="av-grid"></div>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl" id="fl-email">Email</label>
+      <input class="fi" id="em" type="email" placeholder="email@example.com">
+    </div>
+    <div class="fg">
+      <label class="fl" id="fl-pass">Parol</label>
+      <input class="fi" id="pw" type="password" placeholder="••••••••">
+    </div>
+    <button class="btn btn-glow" style="width:100%" onclick="doAuth()" id="auth-btn">Boshlash →</button>
+    <div class="auth-switch" id="aswitch"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  HOME                              -->
+<!-- ═══════════════════════════════════ -->
+<div id="home" class="scr">
+  <div class="topnav">
+    <div class="nav-logo">
+      <div class="nav-logo-ic">🌍</div>
+      <div class="nav-logo-tx">Learn<span>World</span></div>
+    </div>
+    <div class="nav-chips">
+      <div class="nchip nchip-fire">🔥<span id="sc">0</span></div>
+      <div class="nchip nchip-xp">⚡<span id="xc">0</span></div>
+    </div>
+    <div class="nav-actions">
+      <div class="icon-btn" id="dark-toggle" onclick="toggleDark()">🌙</div>
+      <div class="nav-av" id="nav-av" onclick="go('profile')">🦊</div>
+    </div>
+  </div>
+  <div class="pbody">
+    <div class="hero" id="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-greet" id="hero-greet">Salom, <span id="gname">O'quvchi</span> 👋</div>
+          <div class="hero-msg" id="hero-msg">Bugun ham o'rganaylik!</div>
+        </div>
+        <div class="hero-rank-badge" id="hero-rank">🥉 Bronze</div>
+      </div>
+      <div style="margin-top:.6rem">
+        <div class="daily-bar-top">
+          <span class="daily-bar-label" id="daily-goal-lbl">Kunlik maqsad</span>
+          <span class="daily-bar-pct" id="dpct">0%</span>
+        </div>
+        <div class="pbar-outer"><div class="pbar-inner" id="dpfill" style="width:0%"></div></div>
+        <div style="font-size:.73rem;color:rgba(255,255,255,.5);margin-top:.35rem" id="dptext">0 / 5 dars</div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <div class="qa-card battle" onclick="go('battle')">
+        <div class="qa-card-ic">⚔️</div>
+        <div class="qa-card-name" id="qa-battle-lbl">Jang!</div>
+        <div class="qa-card-desc"><span class="live-dot"></span><span id="qa-battle-sub">Real o'yinchilar</span></div>
+      </div>
+      <div class="qa-card live" onclick="go('assistant')">
+        <div class="qa-card-ic">🤖</div>
+        <div class="qa-card-name" id="qa-ai-lbl">AI Yordamchi</div>
+        <div class="qa-card-desc"><span class="live-dot"></span><span id="qa-ai-sub">Claude AI bilan o'rgan</span></div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <div class="qa-card live" onclick="go('videos')">
+        <div class="qa-card-ic">🎥</div>
+        <div class="qa-card-name" id="qa-vid-lbl">Video Darslar</div>
+        <div class="qa-card-desc" id="qa-vid-sub">100+ video dars</div>
+      </div>
+      <div class="qa-card" onclick="go('leaderboard')">
+        <div class="qa-card-ic">🏆</div>
+        <div class="qa-card-name" id="qa-lb-lbl">Reyting</div>
+        <div class="qa-card-desc"><span class="live-dot"></span><span id="qa-lb-sub">Jonli</span></div>
+      </div>
+    </div>
+    <div class="stats-panel">
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-n stat-acc" id="st-acc">0%</div><div class="stat-l" id="st-acc-lbl">Aniqlik</div></div>
+        <div class="stat-box"><div class="stat-n stat-str" id="st-str">0</div><div class="stat-l">Streak</div></div>
+        <div class="stat-box"><div class="stat-n stat-xp" id="st-xp">0</div><div class="stat-l">XP</div></div>
+        <div class="stat-box"><div class="stat-n stat-wins" id="st-wins">0</div><div class="stat-l" id="st-wins-lbl">G'alaba</div></div>
+      </div>
+    </div>
+    <div class="sec-hd"><div class="sec-title" id="courses-title">📚 Kurslar</div></div>
+    <div class="courses-row" id="courses-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  VIDEO LESSONS                     -->
+<!-- ═══════════════════════════════════ -->
+<div id="videos" class="scr">
+  <div class="topnav">
+    <div class="icon-btn" onclick="go('home')">←</div>
+    <div class="nav-logo"><div class="nav-logo-ic">🎥</div><div class="nav-logo-tx" id="vid-nav-title">Video Darslar</div></div>
+    <div style="width:32px"></div>
+  </div>
+  <div class="vid-hero">
+    <div class="vid-hero-title" id="vid-hero-title">🎥 Video Darsliklar</div>
+    <div class="vid-hero-sub" id="vid-hero-sub">Darajangizga mos video darslar</div>
+  </div>
+  <div class="vid-tabs" id="vid-tabs"></div>
+  <div class="vid-body">
+    <div style="display:flex;gap:6px;margin-bottom:.8rem;overflow-x:auto;padding-bottom:4px" id="vid-level-filter">
+      <button class="btn btn-xs btn-glow act-filter" onclick="filterVideos('all',this)" id="vf-all">Barchasi</button>
+      <button class="btn btn-xs btn-glass" onclick="filterVideos('beginner',this)">🌱 Boshlang'ich</button>
+      <button class="btn btn-xs btn-glass" onclick="filterVideos('intermediate',this)">📗 O'rta</button>
+      <button class="btn btn-xs btn-glass" onclick="filterVideos('advanced',this)">🔥 Ilg'or</button>
+    </div>
+    <div class="vid-grid" id="vid-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  AI ASSISTANT                      -->
+<!-- ═══════════════════════════════════ -->
+<div id="assistant" class="scr">
+  <div class="topnav">
+    <div class="icon-btn" onclick="go('home')">←</div>
+    <div class="nav-logo"><div class="nav-logo-ic">🤖</div><div class="nav-logo-tx" id="ai-nav-title">AI Yordamchi</div></div>
+    <div class="icon-btn" onclick="clearAIChat()">🗑️</div>
+  </div>
+  <div class="ai-hero">
+    <div class="ai-hero-title" id="ai-hero-title">🤖 AI O'qituvchi</div>
+    <div class="ai-hero-sub" id="ai-hero-sub">Har qanday savol — darhol javob!</div>
+  </div>
+  <div class="ai-body" id="ai-body">
+    <div class="ai-subject-filter" id="ai-subj-filter"></div>
+    <div class="ai-quick-btns" id="ai-quick-btns"></div>
+    <div class="ai-msgs" id="ai-msgs"></div>
+    <div class="ai-input-row">
+      <textarea class="ai-input" id="ai-input" rows="1" placeholder="Savolingizni yozing..."></textarea>
+      <button class="ai-send" id="ai-send-btn" onclick="sendAIMsg()">→</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  LEADERBOARD                       -->
+<!-- ═══════════════════════════════════ -->
+<div id="leaderboard" class="scr">
+  <div class="lb-hero">
+    <div class="lb-hero-title" id="lb-title">🏆 Reyting Jadvali</div>
+    <div class="lb-hero-sub" id="lb-sub">Real foydalanuvchilar — real raqobat</div>
+    <div class="lb-timer-card">
+      <span>♻️</span><span class="lb-timer-txt" id="lb-refresh-txt">JONLI</span>
+    </div>
+  </div>
+  <div class="lb-tabs">
+    <div class="lb-tab act" id="lbt0" onclick="switchLbTab(0)" id="lb-week">Hafta</div>
+    <div class="lb-tab" id="lbt1" onclick="switchLbTab(1)" id="lb-month">Oy</div>
+    <div class="lb-tab" id="lbt2" onclick="switchLbTab(2)" id="lb-all">Barcha</div>
+  </div>
+  <div class="lb-body">
+    <div class="lb-online-bar"><span class="live-dot"></span><span id="lb-online">0 nafar online</span></div>
+    <div class="lb-main" id="lb-main"></div>
+    <div class="lb-my-pos" id="lb-my-pos"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  BATTLE                            -->
+<!-- ═══════════════════════════════════ -->
+<div id="battle" class="scr">
+  <div class="battle-hero">
+    <div class="battle-title" id="battle-title">⚔️ Jang Maydoni</div>
+    <div class="battle-sub" id="battle-sub">Real o'yinchilar bilan bilim kurashingiz!</div>
+  </div>
+  <div class="battle-body">
+    <div id="battle-lobby">
+      <div class="sec-title" style="margin-bottom:.8rem" id="battle-mode-lbl">🎮 O'yin turi</div>
+      <div class="battle-modes">
+        <div class="bmode vs sel" id="bm-vs" onclick="selBMode('vs')">
+          <div class="bmode-badge">HOT</div>
+          <div class="bmode-ic">⚔️</div>
+          <div class="bmode-name" id="bm-vs-name">1v1 Duel</div>
+          <div class="bmode-desc" id="bm-vs-desc">Boshqa o'yinchi bilan to'g'ridan-to'g'ri</div>
+        </div>
+        <div class="bmode quiz" id="bm-quiz" onclick="selBMode('quiz')">
+          <div class="bmode-ic">🧠</div>
+          <div class="bmode-name" id="bm-quiz-name">Viktorina</div>
+          <div class="bmode-desc" id="bm-quiz-desc">Ko'p o'yinchi, eng yuqori ball g'alaba</div>
+        </div>
+        <div class="bmode speed" id="bm-speed" onclick="selBMode('speed')">
+          <div class="bmode-ic">⚡</div>
+          <div class="bmode-name" id="bm-speed-name">Tezlik jangi</div>
+          <div class="bmode-desc" id="bm-speed-desc">10 soniya, birinchi javob bergan +bonus</div>
+        </div>
+        <div class="bmode collab" id="bm-collab" onclick="selBMode('collab')">
+          <div class="bmode-ic">🤝</div>
+          <div class="bmode-name" id="bm-collab-name">Jamoaviy</div>
+          <div class="bmode-desc" id="bm-collab-desc">2v2 — jamoangiz bilan yutish</div>
+        </div>
+      </div>
+      <div class="sec-title" style="margin-bottom:.8rem" id="battle-subj-lbl">📖 Fan</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.2rem" id="battle-subject-grid"></div>
+      <button class="btn btn-glow" style="width:100%;font-size:1rem" onclick="findBattleMatch()" id="find-match-btn">⚔️ Raqib topish</button>
+      <div style="margin-top:1.2rem" id="active-battles-wrap">
+        <div class="sec-title" style="margin-bottom:.7rem" id="live-battles-lbl">🔴 Jonli janglar</div>
+        <div id="active-battles-list"></div>
+      </div>
+    </div>
+    <div id="battle-waiting" style="display:none">
+      <div class="waiting-card">
+        <div class="waiting-spinner"></div>
+        <div style="font-weight:700;font-size:1rem;margin-bottom:.3rem" id="wait-title">Raqib qidirilmoqda...</div>
+        <div style="font-size:.82rem;color:var(--muted)">Online: <span id="wait-count">—</span></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="cancelWait()" style="width:100%" id="cancel-wait-btn">Bekor qilish</button>
+    </div>
+    <div id="battle-game" class="vs-screen">
+      <div class="vs-bar" id="vs-bar">
+        <div class="vs-player">
+          <div class="vs-av" id="vs-me-av">🦊</div>
+          <div class="vs-name" id="vs-me-name">Sen</div>
+          <div class="vs-score" id="vs-me-score" style="color:var(--grn)">0</div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="vs-player">
+          <div class="vs-av" id="vs-opp-av">⚡</div>
+          <div class="vs-name" id="vs-opp-name">Raqib</div>
+          <div class="vs-score" id="vs-opp-score" style="color:var(--red)">0</div>
+        </div>
+      </div>
+      <div class="vs-prog"><div class="vs-prog-fill" id="vs-prog" style="width:50%"></div></div>
+      <div class="q-card" id="vs-q-card">
+        <div class="q-tag">SAVOL <span id="vs-qn">1</span> / <span id="vs-qtot">5</span></div>
+        <div class="q-time-bar"><div class="q-time-fill" id="q-time-fill" style="width:100%"></div></div>
+        <div class="q-txt" id="vs-qtxt"></div>
+        <div class="opts-list" id="vs-opts"></div>
+        <div class="fb-banner" id="vs-fb"></div>
+      </div>
+    </div>
+    <div id="battle-result" style="display:none;text-align:center;padding:2rem .5rem">
+      <div id="br-emoji" style="font-size:4rem;margin-bottom:1rem"></div>
+      <div id="br-title" style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:.4rem"></div>
+      <div id="br-sub" style="color:var(--muted);font-size:.88rem;margin-bottom:1.4rem"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.4rem" id="br-stats"></div>
+      <button class="btn btn-glow" style="width:100%;margin-bottom:.7rem" onclick="findBattleMatch()" id="play-again-btn">🔄 Yana o'ynash</button>
+      <button class="btn btn-glass" style="width:100%" onclick="go('home')" id="home-btn-br">🏠 Bosh sahifa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  LESSON                            -->
+<!-- ═══════════════════════════════════ -->
+<div id="lesson" class="scr">
+  <div class="lesson-nav">
+    <button class="lback" onclick="go('home')">✕</button>
+    <div class="lpbar-wrap"><div class="lpbar-fill" id="lpb" style="width:0%"></div></div>
+    <div style="display:flex;gap:3px;flex-shrink:0">
+      <span class="lhrt" id="h1">❤️</span><span class="lhrt" id="h2">❤️</span><span class="lhrt" id="h3">❤️</span>
+    </div>
+  </div>
+  <div class="lbody" id="lbody"></div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--  PROFILE                           -->
+<!-- ═══════════════════════════════════ -->
+<div id="profile" class="scr">
+  <div class="prof-hero">
+    <div class="prof-av-wrap">
+      <div class="prof-av-ic" id="pav">🦊</div>
+      <div class="prof-level-badge" id="plevel-badge">Lv.1</div>
+    </div>
+    <div class="prof-name" id="pnm">O'quvchi</div>
+    <div class="prof-handle" id="p-handle">@learner</div>
+    <div class="prof-rank-badge" id="p-rank-badge">🥉 Bronze</div>
+    <div class="prof-stats-row">
+      <div class="pst"><div class="pst-n" id="ps1">0</div><div class="pst-l">Streak</div></div>
+      <div class="pst"><div class="pst-n" id="ps2">0</div><div class="pst-l">XP</div></div>
+      <div class="pst"><div class="pst-n" id="ps-wins">0</div><div class="pst-l" id="wins-lbl">G'alaba</div></div>
+      <div class="pst"><div class="pst-n" id="ps-acc">0%</div><div class="pst-l" id="acc-lbl">Aniqlik</div></div>
+    </div>
+  </div>
+  <div class="prof-body">
+    <div class="pcard">
+      <div class="pcard-title">🧠 <span id="km-title">Bilim xaritasi</span></div>
+      <div class="km-chart" id="km-chart"></div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-title">🎯 <span id="stats-title">Umumiy statistika</span></div>
+      <div style="display:flex;gap:1rem;align-items:center">
+        <div class="accuracy-ring">
+          <svg class="acc-ring-svg" viewBox="0 0 100 100">
+            <circle class="acc-ring-bg" cx="50" cy="50" r="40"/>
+            <circle class="acc-ring-fill" id="acc-ring" cx="50" cy="50" r="40" stroke="url(#rg1)" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+            <defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7C6AF5"/><stop offset="100%" stop-color="#A855F7"/></linearGradient></defs>
+          </svg>
+          <div class="acc-ring-text"><div class="acc-ring-pct" id="acc-pct">0%</div><div class="acc-ring-lbl" id="acc-ring-lbl">Aniqlik</div></div>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px" id="prof-mini-stats"></div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-title">🏅 <span id="badges-title">Medalllar</span></div>
+      <div class="badges-wrap" id="badges-wrap"></div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-title">⚙️ <span id="settings-title">Sozlamalar</span></div>
+      <div class="stng-row">
+        <div class="stng-left" id="dark-mode-lbl">🌙 Tungi rejim</div>
+        <div class="toggle" id="dark-sw" onclick="toggleDark()"><div class="toggle-k"></div></div>
+      </div>
+      <div class="stng-row">
+        <div class="stng-left" id="notif-lbl">🔔 Bildirishnomalar</div>
+        <div class="toggle on" id="notif-sw" onclick="toggleNotif()"><div class="toggle-k"></div></div>
+      </div>
+      <div class="stng-row">
+        <div class="stng-left" id="lang-change-lbl">🌍 Tilni o'zgartirish</div>
+        <button class="btn btn-outline btn-xs" onclick="go('langsel')" id="lang-change-btn">O'zgartirish</button>
+      </div>
+      <div class="stng-row" style="border-bottom:none">
+        <div class="stng-left" id="progress-link-lbl">🔗 Progress havolasi</div>
+        <button class="btn btn-outline btn-xs" onclick="copyProgressLink()" id="copy-link-btn">Nusxa</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-bottom:.8rem" onclick="go('home')" id="back-home-btn">⬅ Asosiy</button>
+    <button class="btn btn-danger" style="width:100%" onclick="logout()" id="logout-btn">Chiqish</button>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bnav hide" id="bnav">
+  <div class="bni act" id="bn0" onclick="go('home')"><div class="bni-ic">🏠</div><div class="bni-lb" id="bn-home">Asosiy</div></div>
+  <div class="bni" id="bn1" onclick="go('battle')"><div class="bni-ic">⚔️</div><div class="bni-lb" id="bn-battle">Jang</div><div class="bni-badge" id="battle-badge">!</div></div>
+  <div class="bni" id="bn2" onclick="go('videos')"><div class="bni-ic">🎥</div><div class="bni-lb" id="bn-videos">Video</div></div>
+  <div class="bni" id="bn3" onclick="go('assistant')"><div class="bni-ic">🤖</div><div class="bni-lb" id="bn-ai">AI</div></div>
+  <div class="bni" id="bn4" onclick="go('profile')"><div class="bni-ic">👤</div><div class="bni-lb" id="bn-profile">Profil</div></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  TRANSLATIONS - 100+ LANGUAGES
+// ══════════════════════════════════════════════════
+var LANGS=[
+  {code:'uz',name:"O'zbek",flag:'🇺🇿'},
+  {code:'ru',name:'Русский',flag:'🇷🇺'},
+  {code:'en',name:'English',flag:'🇺🇸'},
+  {code:'ar',name:'العربية',flag:'🇸🇦'},
+  {code:'zh',name:'中文',flag:'🇨🇳'},
+  {code:'es',name:'Español',flag:'🇪🇸'},
+  {code:'fr',name:'Français',flag:'🇫🇷'},
+  {code:'de',name:'Deutsch',flag:'🇩🇪'},
+  {code:'ja',name:'日本語',flag:'🇯🇵'},
+  {code:'ko',name:'한국어',flag:'🇰🇷'},
+  {code:'pt',name:'Português',flag:'🇧🇷'},
+  {code:'it',name:'Italiano',flag:'🇮🇹'},
+  {code:'tr',name:'Türkçe',flag:'🇹🇷'},
+  {code:'fa',name:'فارسی',flag:'🇮🇷'},
+  {code:'hi',name:'हिन्दी',flag:'🇮🇳'},
+  {code:'bn',name:'বাংলা',flag:'🇧🇩'},
+  {code:'id',name:'Indonesia',flag:'🇮🇩'},
+  {code:'ms',name:'Melayu',flag:'🇲🇾'},
+  {code:'th',name:'ภาษาไทย',flag:'🇹🇭'},
+  {code:'vi',name:'Tiếng Việt',flag:'🇻🇳'},
+  {code:'pl',name:'Polski',flag:'🇵🇱'},
+  {code:'nl',name:'Nederlands',flag:'🇳🇱'},
+  {code:'sv',name:'Svenska',flag:'🇸🇪'},
+  {code:'no',name:'Norsk',flag:'🇳🇴'},
+  {code:'da',name:'Dansk',flag:'🇩🇰'},
+  {code:'fi',name:'Suomi',flag:'🇫🇮'},
+  {code:'uk',name:'Українська',flag:'🇺🇦'},
+  {code:'cs',name:'Čeština',flag:'🇨🇿'},
+  {code:'ro',name:'Română',flag:'🇷🇴'},
+  {code:'hu',name:'Magyar',flag:'🇭🇺'},
+  {code:'el',name:'Ελληνικά',flag:'🇬🇷'},
+  {code:'he',name:'עברית',flag:'🇮🇱'},
+  {code:'sw',name:'Kiswahili',flag:'🇰🇪'},
+  {code:'am',name:'አማርኛ',flag:'🇪🇹'},
+  {code:'yo',name:'Yorùbá',flag:'🇳🇬'},
+  {code:'ha',name:'Hausa',flag:'🇳🇬'},
+  {code:'ig',name:'Igbo',flag:'🇳🇬'},
+  {code:'kk',name:'Қазақ',flag:'🇰🇿'},
+  {code:'ky',name:'Кыргыз',flag:'🇰🇬'},
+  {code:'tg',name:'Тоҷикӣ',flag:'🇹🇯'},
+  {code:'tk',name:'Türkmen',flag:'🇹🇲'},
+  {code:'az',name:'Azərbaycan',flag:'🇦🇿'},
+  {code:'ka',name:'ქართული',flag:'🇬🇪'},
+  {code:'hy',name:'Հայերեն',flag:'🇦🇲'},
+  {code:'mn',name:'Монгол',flag:'🇲🇳'},
+  {code:'my',name:'မြန်မာ',flag:'🇲🇲'},
+  {code:'km',name:'ខ្មែរ',flag:'🇰🇭'},
+  {code:'lo',name:'ລາວ',flag:'🇱🇦'},
+  {code:'si',name:'සිංහල',flag:'🇱🇰'},
+  {code:'ne',name:'नेपाली',flag:'🇳🇵'},
+  {code:'ur',name:'اردو',flag:'🇵🇰'},
+  {code:'pa',name:'ਪੰਜਾਬੀ',flag:'🇮🇳'},
+  {code:'gu',name:'ગુજરાતી',flag:'🇮🇳'},
+  {code:'mr',name:'मराठी',flag:'🇮🇳'},
+  {code:'ta',name:'தமிழ்',flag:'🇮🇳'},
+  {code:'te',name:'తెలుగు',flag:'🇮🇳'},
+  {code:'kn',name:'ಕನ್ನಡ',flag:'🇮🇳'},
+  {code:'ml',name:'മലയാളം',flag:'🇮🇳'},
+  {code:'af',name:'Afrikaans',flag:'🇿🇦'},
+  {code:'sq',name:'Shqip',flag:'🇦🇱'},
+  {code:'bs',name:'Bosanski',flag:'🇧🇦'},
+  {code:'bg',name:'Български',flag:'🇧🇬'},
+  {code:'hr',name:'Hrvatski',flag:'🇭🇷'},
+  {code:'sr',name:'Српски',flag:'🇷🇸'},
+  {code:'sk',name:'Slovenčina',flag:'🇸🇰'},
+  {code:'sl',name:'Slovenščina',flag:'🇸🇮'},
+  {code:'lt',name:'Lietuvių',flag:'🇱🇹'},
+  {code:'lv',name:'Latviešu',flag:'🇱🇻'},
+  {code:'et',name:'Eesti',flag:'🇪🇪'},
+  {code:'be',name:'Беларуская',flag:'🇧🇾'},
+  {code:'mk',name:'Македонски',flag:'🇲🇰'},
+  {code:'eu',name:'Euskara',flag:'🇪🇸'},
+  {code:'ca',name:'Català',flag:'🇪🇸'},
+  {code:'gl',name:'Galego',flag:'🇪🇸'},
+  {code:'is',name:'Íslenska',flag:'🇮🇸'},
+  {code:'mt',name:'Malti',flag:'🇲🇹'},
+  {code:'cy',name:'Cymraeg',flag:'🏴󠁧󠁢󠁷󠁬󠁳󠁿'},
+  {code:'ga',name:'Gaeilge',flag:'🇮🇪'},
+  {code:'lb',name:'Lëtzebuergesch',flag:'🇱🇺'},
+  {code:'mg',name:'Malagasy',flag:'🇲🇬'},
+  {code:'ht',name:'Kreyòl ayisyen',flag:'🇭🇹'},
+  {code:'tl',name:'Filipino',flag:'🇵🇭'},
+  {code:'su',name:'Sunda',flag:'🇮🇩'},
+  {code:'jw',name:'Jawa',flag:'🇮🇩'},
+  {code:'fy',name:'Frysk',flag:'🇳🇱'},
+  {code:'ps',name:'پښتو',flag:'🇦🇫'},
+  {code:'sd',name:'سنڌي',flag:'🇵🇰'},
+  {code:'so',name:'Soomaali',flag:'🇸🇴'},
+  {code:'zu',name:'isiZulu',flag:'🇿🇦'},
+  {code:'xh',name:'isiXhosa',flag:'🇿🇦'},
+  {code:'sn',name:'Shona',flag:'🇿🇼'},
+  {code:'ny',name:'Chichewa',flag:'🇲🇼'},
+  {code:'st',name:'Sesotho',flag:'🇱🇸'},
+  {code:'rw',name:'Kinyarwanda',flag:'🇷🇼'},
+  {code:'sm',name:'Samoan',flag:'🇼🇸'},
+  {code:'haw',name:'ʻŌlelo Hawaiʻi',flag:'🌺'},
+  {code:'mi',name:'Māori',flag:'🇳🇿'},
+  {code:'co',name:'Corsu',flag:'🇫🇷'},
+  {code:'eo',name:'Esperanto',flag:'🌍'},
+  {code:'la',name:'Latina',flag:'🏛️'},
+];
+
+var T={
+  uz:{
+    title:'Tilni tanlang',sub:'Dastur tilingizni tanlang',
+    start:'Boshlash 🚀',login:'Kirish',changeLang:"Tilni o'zgartirish",
+    hello:'Salom',dailyGoal:'Kunlik maqsad',lessons:'dars',
+    courses:'📚 Kurslar',battle:'Jang!',realPlayers:'Real o'yinchilar',
+    aiTutor:'AI Yordamchi',aiSub:'Claude AI bilan o\'rgan',
+    videos:'Video Darslar',videosSub:'100+ video dars',
+    rating:'Reyting',live:'Jonli',
+    accuracy:'Aniqlik',wins:"G'alaba",
+    aiTitle:'🤖 AI O\'qituvchi',aiHeroSub:'Har qanday savol — darhol javob!',
+    typeQ:'Savolingizni yozing...',send:'→',
+    vidTitle:'🎥 Video Darsliklar',vidSub:'Darajangizga mos video darslar',
+    settings:'Sozlamalar',darkMode:'Tungi rejim',notifications:'Bildirishnomalar',
+    progressLink:'Progress havolasi',copy:'Nusxa',logout:'Chiqish',
+    backHome:'⬅ Asosiy',badgesTitle:'Medalllar',statsTitle:'Umumiy statistika',
+    kmTitle:'Bilim xaritasi',findMatch:'⚔️ Raqib topish',
+    waiting:'Raqib qidirilmoqda...',cancel:'Bekor qilish',
+    liveGames:'🔴 Jonli janglar',home:'Asosiy',video:'Video',ai:'AI',profile:'Profil',
+    aiGreet:"Salom! Men sizning AI o'qituvchingizman. Qaysi mavzuda yordam kerak?",
+    aiQuicks:['📚 Ingliz tili','🔢 Matematika','🧬 Biologiya','🏛️ Tarix','💻 Dasturlash'],
+    correctAns:"To'g'ri!",wrongAns:"Noto'g'ri! To'g'ri javob:",
+    question:'SAVOL',congrats:'Barakalla!',lessonDone:'Dars muvaffaqiyatli tugadi!',
+    linkCopied:'🔗 Havola nusxalandi!',
+    subjects:{english:"Ingliz tili",math:"Matematika",science:"Fan & Fizika",history:"Tarix",coding:"Dasturlash"},
+    subLevels:{english:"A1–C1",math:"7–11 sinf",science:"Asosiy",history:"O'rta asr",coding:"Boshlang'ich"}
+  },
+  ru:{
+    title:'Выберите язык',sub:'Выберите язык приложения',
+    start:'Начать 🚀',login:'Войти',changeLang:'Сменить язык',
+    hello:'Привет',dailyGoal:'Ежедневная цель',lessons:'уроков',
+    courses:'📚 Курсы',battle:'Бой!',realPlayers:'Живые игроки',
+    aiTutor:'AI Помощник',aiSub:'Учись с Claude AI',
+    videos:'Видеоуроки',videosSub:'100+ видеоуроков',
+    rating:'Рейтинг',live:'Живой',
+    accuracy:'Точность',wins:'Победы',
+    aiTitle:'🤖 AI Учитель',aiHeroSub:'Любой вопрос — мгновенный ответ!',
+    typeQ:'Напишите ваш вопрос...',send:'→',
+    vidTitle:'🎥 Видеоуроки',vidSub:'Видеоуроки по вашему уровню',
+    settings:'Настройки',darkMode:'Тёмный режим',notifications:'Уведомления',
+    progressLink:'Ссылка на прогресс',copy:'Копировать',logout:'Выйти',
+    backHome:'⬅ Главная',badgesTitle:'Значки',statsTitle:'Общая статистика',
+    kmTitle:'Карта знаний',findMatch:'⚔️ Найти соперника',
+    waiting:'Поиск соперника...',cancel:'Отмена',
+    liveGames:'🔴 Живые матчи',home:'Главная',video:'Видео',ai:'AI',profile:'Профиль',
+    aiGreet:'Привет! Я ваш AI учитель. По какой теме нужна помощь?',
+    aiQuicks:['📚 Английский','🔢 Математика','🧬 Биология','🏛️ История','💻 Программирование'],
+    correctAns:'Правильно!',wrongAns:'Неверно! Правильный ответ:',
+    question:'ВОПРОС',congrats:'Поздравляем!',lessonDone:'Урок успешно завершён!',
+    linkCopied:'🔗 Ссылка скопирована!',
+    subjects:{english:"Английский",math:"Математика",science:"Наука",history:"История",coding:"Программирование"},
+    subLevels:{english:"A1–C1",math:"7–11 класс",science:"Основы",history:"Средние века",coding:"Начальный"}
+  },
+  en:{
+    title:'Choose Language',sub:'Select your app language',
+    start:'Get Started 🚀',login:'Login',changeLang:'Change Language',
+    hello:'Hello',dailyGoal:'Daily Goal',lessons:'lessons',
+    courses:'📚 Courses',battle:'Battle!',realPlayers:'Real players',
+    aiTutor:'AI Tutor',aiSub:'Learn with Claude AI',
+    videos:'Video Lessons',videosSub:'100+ video lessons',
+    rating:'Leaderboard',live:'Live',
+    accuracy:'Accuracy',wins:'Wins',
+    aiTitle:'🤖 AI Teacher',aiHeroSub:'Any question — instant answer!',
+    typeQ:'Type your question...',send:'→',
+    vidTitle:'🎥 Video Lessons',vidSub:'Video lessons for your level',
+    settings:'Settings',darkMode:'Dark Mode',notifications:'Notifications',
+    progressLink:'Progress Link',copy:'Copy',logout:'Logout',
+    backHome:'⬅ Home',badgesTitle:'Badges',statsTitle:'Overall Stats',
+    kmTitle:'Knowledge Map',findMatch:'⚔️ Find Match',
+    waiting:'Searching for opponent...',cancel:'Cancel',
+    liveGames:'🔴 Live Battles',home:'Home',video:'Video',ai:'AI',profile:'Profile',
+    aiGreet:"Hi! I'm your AI teacher. What topic do you need help with?",
+    aiQuicks:['📚 English','🔢 Math','🧬 Biology','🏛️ History','💻 Coding'],
+    correctAns:'Correct!',wrongAns:'Wrong! Correct answer:',
+    question:'QUESTION',congrats:'Congratulations!',lessonDone:'Lesson completed successfully!',
+    linkCopied:'🔗 Link copied!',
+    subjects:{english:"English",math:"Mathematics",science:"Science",history:"History",coding:"Coding"},
+    subLevels:{english:"A1–C1",math:"Grade 7–11",science:"Basics",history:"Medieval",coding:"Beginner"}
+  }
+};
+// Default translations for unlisted languages - copy from English
+function getLang(code){return T[code]||T['en'];}
+
+var currentLang='uz';
+var L=getLang(currentLang);
+
+// ══════════════════════════════════════════════════
+//  QUESTIONS DATABASE - Level-Based, No Repeats
+// ══════════════════════════════════════════════════
+var QB={
+  english:{
+    beginner:[
+      {id:'eb1',q:"🔤 What is 'apple'?",opts:["Olma","Nok","Banan","Uzum"],ans:0,pts:10},
+      {id:'eb2',q:"🔤 'Big' so'zining ma'nosi?",opts:["Kichik","Katta","Yaxshi","Yomon"],ans:1,pts:10},
+      {id:'eb3',q:"🔤 'Hello' nima degan ma'no?",opts:["Xayr","Salom","Rahmat","Iltimos"],ans:1,pts:10},
+      {id:'eb4',q:"🔤 'Run' fe'li qaysi zamonda?",opts:["O'tgan","Hozirgi","Kelasi","Shartli"],ans:1,pts:10},
+      {id:'eb5',q:"🔤 'I am happy' to'g'ri tarjima?",opts:["Men xursandman","U xursand","Biz xursandmiz","Ular xursand"],ans:0,pts:10},
+      {id:'eb6',q:"🔤 'Book' so'zi nima?",opts:["Qalam","Daftar","Kitob","Sumka"],ans:2,pts:10},
+      {id:'eb7',q:"🔤 'Water' nima?",opts:["Non","Suv","Tuz","Shakar"],ans:1,pts:10},
+      {id:'eb8',q:"🔤 'Dog' so'zining ma'nosi?",opts:["Mushuk","It","Ot","Sichqon"],ans:1,pts:10},
+    ],
+    intermediate:[
+      {id:'ei1',q:"📗 Present Perfect: She ___ (go) to Paris.",opts:["went","gone","has gone","had gone"],ans:2,pts:20},
+      {id:'ei2',q:"📗 Passive voice: The book ___ by him.",opts:["wrote","was written","is writing","writes"],ans:1,pts:20},
+      {id:'ei3',q:"📗 'Ubiquitous' so'zining ma'nosi?",opts:["Noyob","Hamma joyda bor","Xavfli","Sokin"],ans:1,pts:25},
+      {id:'ei4',q:"📗 Conditional 2: If I had money, I ___ travel.",opts:["would","will","can","should"],ans:0,pts:20},
+      {id:'ei5',q:"📗 'The news ___ interesting.' (to be)",opts:["are","is","were","be"],ans:1,pts:20},
+      {id:'ei6',q:"📗 Which is correct?",opts:["I have been working here since 5 years","I have been working here for 5 years","I work here since 5 years","I worked here for 5 years"],ans:1,pts:25},
+      {id:'ei7',q:"📗 'Albeit' means?",opts:["Because","Although","Therefore","However"],ans:1,pts:25},
+      {id:'ei8',q:"📗 Gerund or Infinitive: 'She enjoys ___.'",opts:["to swim","swimming","swim","swimmed"],ans:1,pts:20},
+    ],
+    advanced:[
+      {id:'ea1',q:"🔥 'Sycophantic' means?",opts:["Heroic","Excessively flattering","Scientifically proven","Historically significant"],ans:1,pts:35},
+      {id:'ea2',q:"🔥 Subjunctive: 'I wish I ___ taller.'",opts:["am","are","was","were"],ans:3,pts:30},
+      {id:'ea3',q:"🔥 'Pejorative' linguistic term means?",opts:["Positive connotation","Negative connotation","Neutral tone","Formal register"],ans:1,pts:35},
+      {id:'ea4',q:"🔥 Which sentence uses 'who' correctly?",opts:["The man who I saw","The man whom I saw","The man which I saw","The man what I saw"],ans:1,pts:30},
+      {id:'ea5',q:"🔥 'Pleonasm' is?",opts:["Redundant expression","Metaphor","Irony","Alliteration"],ans:0,pts:35},
+      {id:'ea6',q:"🔥 'Had had' — grammatically?",opts:["Always wrong","Correct in past perfect","Only in questions","Informal only"],ans:1,pts:35},
+    ]
+  },
+  math:{
+    beginner:[
+      {id:'mb1',q:"🔢 15 × 4 = ?",opts:["55","60","65","70"],ans:1,pts:10},
+      {id:'mb2',q:"🔢 √144 = ?",opts:["10","11","12","14"],ans:2,pts:15},
+      {id:'mb3',q:"🔢 2³ + 3² = ?",opts:["13","17","15","16"],ans:1,pts:15},
+      {id:'mb4',q:"🔢 0.5 × 0.4 = ?",opts:["0.02","0.2","0.9","2"],ans:1,pts:10},
+      {id:'mb5',q:"🔢 100 ÷ 4 = ?",opts:["20","24","25","30"],ans:2,pts:10},
+      {id:'mb6',q:"🔢 3/4 kasrni foizda?",opts:["34%","43%","75%","70%"],ans:2,pts:15},
+      {id:'mb7',q:"🔢 -5 + 8 = ?",opts:["-13","-3","3","13"],ans:2,pts:10},
+      {id:'mb8',q:"🔢 6! = ?",opts:["120","360","720","5040"],ans:2,pts:20},
+    ],
+    intermediate:[
+      {id:'mi1',q:"📗 x² - 5x + 6 = 0 → x = ?",opts:["1, 6","2, 3","-2, -3","1, -6"],ans:1,pts:25},
+      {id:'mi2',q:"📗 sin(30°) = ?",opts:["0","0.5","√2/2","√3/2"],ans:1,pts:20},
+      {id:'mi3',q:"📗 log₂(32) = ?",opts:["4","5","6","8"],ans:1,pts:25},
+      {id:'mi4',q:"📗 (a+b)² ni yoyish?",opts:["a²+b²","a²+2ab+b²","a²-2ab+b²","2a+2b"],ans:1,pts:20},
+      {id:'mi5',q:"📗 lim(x→0) sin(x)/x = ?",opts:["0","∞","1","-1"],ans:2,pts:30},
+      {id:'mi6',q:"📗 ∫x dx = ?",opts:["x","x²","x²/2 + C","2x + C"],ans:2,pts:30},
+      {id:'mi7',q:"📗 Arifmetik progressiya: a₁=3, d=4, a₁₀=?",opts:["38","39","40","43"],ans:1,pts:25},
+      {id:'mi8',q:"📗 cos(60°) = ?",opts:["0","0.5","√3/2","1"],ans:1,pts:20},
+    ],
+    advanced:[
+      {id:'ma1',q:"🔥 e^(iπ) + 1 = ? (Euler)",opts:["1","2","0","-2"],ans:2,pts:40},
+      {id:'ma2',q:"🔥 d/dx[ln(x)] = ?",opts:["ln(x)","1/x","x","e^x"],ans:1,pts:35},
+      {id:'ma3',q:"🔥 det([[2,1],[3,4]]) = ?",opts:["5","8","11","-5"],ans:0,pts:35},
+      {id:'ma4',q:"🔥 ∫₀^π sin(x)dx = ?",opts:["0","1","2","-1"],ans:2,pts:40},
+      {id:'ma5',q:"🔥 Taylor series for e^x = ?",opts:["Σ x^n/n","Σ x^n/n!","Σ (-1)^n x^n","Σ x^n"],ans:1,pts:40},
+      {id:'ma6',q:"🔥 P(A∩B) = P(A)×P(B) when?",opts:["Always","Never","Independent","Mutually exclusive"],ans:2,pts:35},
+    ]
+  },
+  science:{
+    beginner:[
+      {id:'sb1',q:"🧬 Insonning DNK qayerda?",opts:["Sitoplazmada","Yadroda","Mitoxondriyada","Ribosomada"],ans:1,pts:10},
+      {id:'sb2',q:"🧬 Fotosintez nima hosil qiladi?",opts:["CO₂","N₂","O₂","H₂"],ans:2,pts:10},
+      {id:'sb3',q:"🌍 Yerning massasi (~)?",opts:["6×10²⁴ kg","6×10²² kg","6×10²⁶ kg","6×10²⁰ kg"],ans:0,pts:15},
+      {id:'sb4',q:"⚡ Ohm qonuni: I = ?",opts:["U×R","U/R","R/U","U+R"],ans:1,pts:15},
+      {id:'sb5',q:"🔬 Hujayra pardasini kim kashf etdi?",opts:["Newton","Hooke","Darwin","Einstein"],ans:1,pts:15},
+      {id:'sb6',q:"🌡️ Suvning qaynash harorati?",opts:["80°C","90°C","100°C","110°C"],ans:2,pts:10},
+      {id:'sb7',q:"🧲 Magnit qutblari necta?",opts:["1","2","3","4"],ans:1,pts:10},
+      {id:'sb8',q:"🌊 Tovush tezligi (havoda)?",opts:["340 m/s","300 m/s","1000 m/s","3×10⁸ m/s"],ans:0,pts:15},
+    ],
+    intermediate:[
+      {id:'si1',q:"📗 Kvant mexanikasida Plank konstantasi?",opts:["6.67×10⁻¹¹","6.626×10⁻³⁴","9.109×10⁻³¹","1.6×10⁻¹⁹"],ans:1,pts:25},
+      {id:'si2',q:"📗 ATP qayerda sintez bo'ladi?",opts:["Yadro","Ribosoma","Mitoxondriya","Golji"],ans:2,pts:20},
+      {id:'si3',q:"📗 Mendeleyev jadvalida nechtagi element?",opts:["108","112","118","120"],ans:2,pts:20},
+      {id:'si4',q:"📗 Relativistik massa formulasi?",opts:["m=m₀v","m=m₀/√(1-v²/c²)","m=m₀c²","m=m₀√v"],ans:1,pts:30},
+      {id:'si5',q:"📗 Nuklein kislotalar qaysi?",opts:["DNK va RNK","DNK va ATP","RNK va ATP","DNK va lipid"],ans:0,pts:20},
+      {id:'si6',q:"📗 Gaz qonunlari: PV = ?",opts:["RT","nRT","P₁V₁","nT"],ans:1,pts:25},
+      {id:'si7',q:"📗 Qaysi nurlanish eng xavfli?",opts:["α","β","γ","infraqizil"],ans:2,pts:25},
+      {id:'si8',q:"📗 E=mc² — m nima?",opts:["Massa","Masofa","Moment","Magnit"],ans:0,pts:20},
+    ],
+    advanced:[
+      {id:'sa1',q:"🔥 Higgs bosoni massasi (~)?",opts:["125 GeV","125 MeV","125 eV","125 keV"],ans:0,pts:40},
+      {id:'sa2',q:"🔥 Schrodinger tenglamasi qaysi?",opts:["iℏ∂ψ/∂t=Ĥψ","F=ma","E=hν","PV=nRT"],ans:0,pts:40},
+      {id:'sa3',q:"🔥 CRISPR-Cas9 nima?",opts:["Protein","Gen muharriri","Antitelo","Ferment"],ans:1,pts:35},
+      {id:'sa4',q:"🔥 Qora tuynuk Hawking nurlanishi qaysi temperaturada?",opts:["T∝1/M","T∝M","T∝M²","T∝√M"],ans:0,pts:40},
+      {id:'sa5',q:"🔥 Superkonductivlik harorati?",opts:["0 K","10 K","Mutlaq nol yaqin","300 K"],ans:2,pts:35},
+    ]
+  },
+  history:{
+    beginner:[
+      {id:'hb1',q:"🏛️ Rim imperiyasi qachon tuzilgan?",opts:["27 mil.av.","100 mil.av.","476 mil.","1000 mil."],ans:0,pts:10},
+      {id:'hb2',q:"🗺️ Ipak yo'li qaerdan boshlangan?",opts:["Xitoydan","Hindistondan","Arabistondan","Misrdan"],ans:0,pts:10},
+      {id:'hb3',q:"📜 Amir Temur poytaxti?",opts:["Buxoro","Samarqand","Xiva","Toshkent"],ans:1,pts:10},
+      {id:'hb4',q:"⚔️ 2-Jahon urushi tugagan yil?",opts:["1943","1944","1945","1946"],ans:2,pts:10},
+      {id:'hb5',q:"🌙 O'zbekiston mustaqilligi?",opts:["1990","1991","1992","1993"],ans:1,pts:10},
+      {id:'hb6',q:"🚀 Inson oyga birinchi borgan yil?",opts:["1965","1967","1969","1971"],ans:2,pts:15},
+      {id:'hb7',q:"🌐 Birinchi Jahon urushi boshlangan yil?",opts:["1912","1913","1914","1915"],ans:2,pts:10},
+      {id:'hb8',q:"🏛️ Buyuk Yunon faylasufi?",opts:["Aristotel","Newton","Galileo","Darwin"],ans:0,pts:10},
+    ],
+    intermediate:[
+      {id:'hi1',q:"📗 Fransuz inqilobi yili?",opts:["1776","1789","1800","1812"],ans:1,pts:20},
+      {id:'hi2',q:"📗 Birinchi atombomba qayerda sinab ko'rilgan?",opts:["Nevada","New Mexico","Arizona","Texas"],ans:1,pts:25},
+      {id:'hi3',q:"📗 Berlin Devori qurilgan yil?",opts:["1955","1957","1961","1963"],ans:2,pts:20},
+      {id:'hi4',q:"📗 NATO tuzilgan yil?",opts:["1945","1947","1949","1951"],ans:2,pts:25},
+      {id:'hi5',q:"📗 Buyuk Britaniya imperiyasi eng katta bo'lgan davr?",opts:["1800","1850","1922","1945"],ans:2,pts:25},
+      {id:'hi6',q:"📗 Chingizxon tug'ilgan yil (~)?",opts:["1162","1200","1150","1180"],ans:0,pts:20},
+      {id:'hi7',q:"📗 Temur o'lgan yil?",opts:["1400","1402","1405","1410"],ans:2,pts:20},
+      {id:'hi8',q:"📗 Xolokost qachon bo'lgan?",opts:["1933-1939","1939-1945","1940-1944","1941-1945"],ans:1,pts:25},
+    ],
+    advanced:[
+      {id:'ha1',q:"🔥 Magna Carta yili?",opts:["1066","1215","1348","1492"],ans:1,pts:30},
+      {id:'ha2',q:"🔥 Birinchi yadroviy reaktor qachon ishga tushgan?",opts:["1942","1945","1950","1938"],ans:0,pts:35},
+      {id:'ha3',q:"🔥 Ottomon imperiyasi poytaxti 1453 dan keyin?",opts:["Bursa","Edirne","Konstantinopol","Ankara"],ans:2,pts:30},
+      {id:'ha4',q:"🔥 'Qo'rqinchli Ivan' taxti?",opts:["1533","1547","1556","1560"],ans:1,pts:35},
+      {id:'ha5',q:"🔥 Meiji Davri Yaponiyasida boshlangan yil?",opts:["1853","1868","1872","1889"],ans:1,pts:35},
+    ]
+  },
+  coding:{
+    beginner:[
+      {id:'cb1',q:"💻 HTML nima uchun?",opts:["Stil","Tuzilma","Dasturlash","Ma'lumotlar bazasi"],ans:1,pts:10},
+      {id:'cb2',q:"💻 console.log(2+\"3\") nima?",opts:["5","23","\"23\"","Xato"],ans:1,pts:15},
+      {id:'cb3',q:"💻 Python list yaratish?",opts:["{}","[]","()","<>"],ans:1,pts:10},
+      {id:'cb4',q:"💻 CSS: .class yoki #id kuchliroq?",opts:["class","id","teng","tag"],ans:1,pts:15},
+      {id:'cb5',q:"💻 O'zgaruvchi nomi boshlanishi?",opts:["1num","_num","num-1","num 1"],ans:1,pts:10},
+      {id:'cb6',q:"💻 HTTP status 404?",opts:["Server xatosi","Topilmadi","Muvaffaqiyatli","Ruxsat yo'q"],ans:1,pts:15},
+      {id:'cb7',q:"💻 Python da 'print' buyrug'i?",opts:["echo","console.log","print","printf"],ans:2,pts:10},
+      {id:'cb8',q:"💻 Git 'commit' nima?",opts:["O'chirish","Saqlash/Tasdiqlash","Yuklash","Yuklab olish"],ans:1,pts:15},
+    ],
+    intermediate:[
+      {id:'ci1',q:"📗 Big O notation O(n²)?",opts:["Doimiy","Chiziqli","Kvadratik","Logarifmik"],ans:2,pts:25},
+      {id:'ci2',q:"📗 SQL: JOIN qanday ishlaydi?",opts:["Ustunlarni birlashtiradi","Jadvallarni birlashtiradi","Qatorlarni o'chiradi","Yangi jadval yaratadi"],ans:1,pts:20},
+      {id:'ci3',q:"📗 React: state va props farqi?",opts:["Farq yo'q","State ichki, props tashqi","Props ichki, state tashqi","Ikkalasi tashqi"],ans:1,pts:25},
+      {id:'ci4',q:"📗 REST API nima?",opts:["Dasturlash tili","Arxitektura uslubi","Ma'lumotlar bazasi","Framework"],ans:1,pts:20},
+      {id:'ci5',q:"📗 async/await nima uchun?",opts:["Sinxron kod","Asinxron operatsiyalar","Xotira boshqaruvi","Xavfsizlik"],ans:1,pts:25},
+      {id:'ci6',q:"📗 'this' JS da nima?",opts:["O'zgaruvchi","Joriy ob'ektga havola","Funksiya","Array"],ans:1,pts:25},
+      {id:'ci7',q:"📗 Docker nima?",opts:["Dasturlash tili","Konteynerizatsiya","Brauzer","Server"],ans:1,pts:20},
+      {id:'ci8',q:"📗 TCP vs UDP: asosiy farq?",opts:["Tezlik","Ishonchlilik (TCP)","Xotira","Port"],ans:1,pts:25},
+    ],
+    advanced:[
+      {id:'ca1',q:"🔥 Time complexity of QuickSort (average)?",opts:["O(n)","O(n log n)","O(n²)","O(log n)"],ans:1,pts:35},
+      {id:'ca2',q:"🔥 CAP theorem: C, A, P nima?",opts:["Consistency, Availability, Partition","Cache, API, Protocol","Core, App, Process","Control, Auth, Port"],ans:0,pts:40},
+      {id:'ca3',q:"🔥 Deadlock oldini olish usuli?",opts:["Mutex","Lock ordering","Semaphore","Thread pool"],ans:1,pts:35},
+      {id:'ca4',q:"🔥 P vs NP muammosi?",opts:["Hal qilingan","Ochiq muammo","Yolg'on","Amaliy emas"],ans:1,pts:40},
+      {id:'ca5',q:"🔥 Kubernetes nima?",opts:["Ma'lumotlar bazasi","Konteyner orkestrasiyasi","Dasturlash tili","Brauzer"],ans:1,pts:35},
+    ]
+  }
+};
+
+// Track used question IDs per session
+var usedQIds={english:[],math:[],science:[],history:[],coding:[]};
+
+function getQuestionsForLesson(subj, level){
+  var levelMap={beginner:'beginner',middle:'intermediate',advanced:'advanced'};
+  var lvl=levelMap[level]||'intermediate';
+  var pool=QB[subj]||QB.english;
+  var levelQuestions=pool[lvl]||pool.intermediate||pool.beginner;
+  // filter out used ones
+  var available=levelQuestions.filter(function(q){return usedQIds[subj].indexOf(q.id)===-1;});
+  // if all used, reset
+  if(available.length<5){usedQIds[subj]=[];available=levelQuestions;}
+  // shuffle and pick 5
+  var shuffled=available.slice().sort(function(){return Math.random()-.5;});
+  var picked=shuffled.slice(0,Math.min(5,shuffled.length));
+  picked.forEach(function(q){usedQIds[subj].push(q.id);});
+  return picked;
+}
+
+// ══════════════════════════════════════════════════
+//  VIDEO DATABASE
+// ══════════════════════════════════════════════════
+var VIDEOS={
+  english:[
+    {id:'ve1',title:"English Grammar Full Course",channel:"English with Lucy",duration:"45:22",thumb:"https://img.youtube.com/vi/RMlQFtEGSZI/hqdefault.jpg",ytId:"RMlQFtEGSZI",level:"beginner",views:"2.1M"},
+    {id:'ve2',title:"IELTS Full Preparation",channel:"E2 IELTS",duration:"1:12:30",thumb:"https://img.youtube.com/vi/y66U42VBzEQ/hqdefault.jpg",ytId:"y66U42VBzEQ",level:"advanced",views:"890K"},
+    {id:'ve3',title:"English Speaking Practice",channel:"Go Natural English",duration:"28:15",thumb:"https://img.youtube.com/vi/j9gPiOoZD48/hqdefault.jpg",ytId:"j9gPiOoZD48",level:"intermediate",views:"1.4M"},
+    {id:'ve4',title:"English for Beginners",channel:"EnglishClass101",duration:"15:00",thumb:"https://img.youtube.com/vi/DLoNpBK_d0I/hqdefault.jpg",ytId:"DLoNpBK_d0I",level:"beginner",views:"3.2M"},
+    {id:'ve5',title:"Advanced English Vocabulary",channel:"Vocabulary.com",duration:"32:00",thumb:"https://img.youtube.com/vi/A1bwIBZ0IfA/hqdefault.jpg",ytId:"A1bwIBZ0IfA",level:"advanced",views:"560K"},
+    {id:'ve6',title:"English Tenses Explained",channel:"mmmEnglish",duration:"22:18",thumb:"https://img.youtube.com/vi/tF_VkHcDKxs/hqdefault.jpg",ytId:"tF_VkHcDKxs",level:"intermediate",views:"2.8M"},
+  ],
+  math:[
+    {id:'vm1',title:"Algebra Full Course",channel:"Khan Academy",duration:"1:05:00",thumb:"https://img.youtube.com/vi/NybHckSEQBI/hqdefault.jpg",ytId:"NybHckSEQBI",level:"intermediate",views:"4.5M"},
+    {id:'vm2',title:"Calculus 1 Full Course",channel:"Professor Leonard",duration:"2:30:00",thumb:"https://img.youtube.com/vi/HfACrKJ_Y2w/hqdefault.jpg",ytId:"HfACrKJ_Y2w",level:"advanced",views:"1.2M"},
+    {id:'vm3',title:"Basic Math for Beginners",channel:"Math Antics",duration:"20:00",thumb:"https://img.youtube.com/vi/zB4I68XVPzQ/hqdefault.jpg",ytId:"zB4I68XVPzQ",level:"beginner",views:"5.8M"},
+    {id:'vm4',title:"Trigonometry Complete",channel:"The Organic Chemistry Tutor",duration:"1:45:00",thumb:"https://img.youtube.com/vi/g7aw1a4YPCM/hqdefault.jpg",ytId:"g7aw1a4YPCM",level:"intermediate",views:"2.1M"},
+    {id:'vm5',title:"Linear Algebra",channel:"3Blue1Brown",duration:"55:00",thumb:"https://img.youtube.com/vi/kjBOesZCoqc/hqdefault.jpg",ytId:"kjBOesZCoqc",level:"advanced",views:"3.4M"},
+    {id:'vm6',title:"Multiplication & Division",channel:"Khan Academy",duration:"18:00",thumb:"https://img.youtube.com/vi/mvOkMYCygps/hqdefault.jpg",ytId:"mvOkMYCygps",level:"beginner",views:"7.2M"},
+  ],
+  science:[
+    {id:'vs1',title:"Physics 101 - All Concepts",channel:"Crash Course",duration:"1:20:00",thumb:"https://img.youtube.com/vi/b1t41Q3xRM8/hqdefault.jpg",ytId:"b1t41Q3xRM8",level:"intermediate",views:"3.1M"},
+    {id:'vs2',title:"Quantum Mechanics Explained",channel:"PBS Space Time",duration:"48:00",thumb:"https://img.youtube.com/vi/MzRCDLre1b4/hqdefault.jpg",ytId:"MzRCDLre1b4",level:"advanced",views:"2.2M"},
+    {id:'vs3',title:"Biology Basics",channel:"Amoeba Sisters",duration:"25:00",thumb:"https://img.youtube.com/vi/QnQe0xW_JY4/hqdefault.jpg",ytId:"QnQe0xW_JY4",level:"beginner",views:"6.4M"},
+    {id:'vs4',title:"Chemistry: Atoms & Molecules",channel:"Tyler DeWitt",duration:"30:00",thumb:"https://img.youtube.com/vi/FSyAehMdpyI/hqdefault.jpg",ytId:"FSyAehMdpyI",level:"beginner",views:"4.1M"},
+    {id:'vs5',title:"Genetics & DNA",channel:"Crash Course",duration:"35:00",thumb:"https://img.youtube.com/vi/8dsTvBaUMvw/hqdefault.jpg",ytId:"8dsTvBaUMvw",level:"intermediate",views:"2.9M"},
+    {id:'vs6',title:"Special Relativity",channel:"MinutePhysics",duration:"40:00",thumb:"https://img.youtube.com/vi/ajhFNcUTJI0/hqdefault.jpg",ytId:"ajhFNcUTJI0",level:"advanced",views:"1.8M"},
+  ],
+  history:[
+    {id:'vh1',title:"World History in 2 Hours",channel:"Historia Civilis",duration:"2:00:00",thumb:"https://img.youtube.com/vi/xuCn8ux2gbs/hqdefault.jpg",ytId:"xuCn8ux2gbs",level:"intermediate",views:"8.2M"},
+    {id:'vh2',title:"Ancient Civilizations",channel:"Crash Course",duration:"45:00",thumb:"https://img.youtube.com/vi/Yocja_N5s1I/hqdefault.jpg",ytId:"Yocja_N5s1I",level:"beginner",views:"5.6M"},
+    {id:'vh3',title:"Amir Temur - Full Documentary",channel:"History Channel",duration:"1:10:00",thumb:"https://img.youtube.com/vi/A4OR1n-1BuE/hqdefault.jpg",ytId:"A4OR1n-1BuE",level:"intermediate",views:"1.4M"},
+    {id:'vh4',title:"WW2 Complete Documentary",channel:"Real Engineering",duration:"3:00:00",thumb:"https://img.youtube.com/vi/fo2Rb9h788s/hqdefault.jpg",ytId:"fo2Rb9h788s",level:"advanced",views:"4.3M"},
+    {id:'vh5',title:"The Ottoman Empire",channel:"Kings and Generals",duration:"1:30:00",thumb:"https://img.youtube.com/vi/bVABpLRjfgQ/hqdefault.jpg",ytId:"bVABpLRjfgQ",level:"advanced",views:"2.8M"},
+    {id:'vh6',title:"History of Uzbekistan",channel:"Uzbek National TV",duration:"50:00",thumb:"https://img.youtube.com/vi/ZxdUMCm4uaY/hqdefault.jpg",ytId:"ZxdUMCm4uaY",level:"beginner",views:"890K"},
+  ],
+  coding:[
+    {id:'vc1',title:"Web Dev Full Course 2024",channel:"Traversy Media",duration:"2:15:00",thumb:"https://img.youtube.com/vi/ysEN5RaKOlA/hqdefault.jpg",ytId:"ysEN5RaKOlA",level:"beginner",views:"6.2M"},
+    {id:'vc2',title:"React JS Full Tutorial",channel:"Net Ninja",duration:"1:45:00",thumb:"https://img.youtube.com/vi/j942wKiXFu8/hqdefault.jpg",ytId:"j942wKiXFu8",level:"intermediate",views:"4.1M"},
+    {id:'vc3',title:"Python Beginner to Pro",channel:"Tech With Tim",duration:"3:00:00",thumb:"https://img.youtube.com/vi/rfscVS0vtbw/hqdefault.jpg",ytId:"rfscVS0vtbw",level:"beginner",views:"9.8M"},
+    {id:'vc4',title:"System Design Interview",channel:"Gaurav Sen",duration:"1:20:00",thumb:"https://img.youtube.com/vi/xpDnVSmNFX0/hqdefault.jpg",ytId:"xpDnVSmNFX0",level:"advanced",views:"3.2M"},
+    {id:'vc5',title:"Data Structures & Algorithms",channel:"FreeCodeCamp",duration:"4:00:00",thumb:"https://img.youtube.com/vi/RBSGKlAvoiM/hqdefault.jpg",ytId:"RBSGKlAvoiM",level:"intermediate",views:"5.7M"},
+    {id:'vc6',title:"Machine Learning Crash Course",channel:"Google",duration:"1:30:00",thumb:"https://img.youtube.com/vi/KNAWp2S3w94/hqdefault.jpg",ytId:"KNAWp2S3w94",level:"advanced",views:"2.4M"},
+  ]
+};
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+var U={
+  id:null,name:"O'quvchi",av:"🦊",xp:0,streak:0,done:0,
+  level:'middle',goal:'general',daily:10,
+  darkMode:false,notif:true,lang:'uz',
+  totalAnswered:0,totalCorrect:0,
+  wins:0,losses:0,draws:0,battleHistory:[],
+  courseProgress:{english:0,math:0,science:0,history:0,coding:0},
+  courseXP:{english:0,math:0,science:0,history:0,coding:0},
+  courseAcc:{english:[],math:[],science:[],history:[],coding:[]},
+  combo:0,maxCombo:0,lastSeen:Date.now()
+};
+
+var COURSE_META={
+  english:{icon:'🇬🇧',grad:'g1'},
+  math:{icon:'🔢',grad:'g2'},
+  science:{icon:'🧬',grad:'g3'},
+  history:{icon:'🏛️',grad:'g4'},
+  coding:{icon:'💻',grad:'g5'}
+};
+
+// Lesson vars
+var curLesson=[],curLessonType='english',cQ=0,lesXP=0,lives=3,comboCount=0;
+// Battle vars
+var battleMode='vs',battleSubject='mix',bTimer=null,bOppScore=0,bMyScore=0;
+// Onboard
+var obStep=1,obData={};
+// Leaderboard tab
+var lbTab=0;
+// AI Chat
+var aiMsgs=[],aiSubj='all';
+// Video filter
+var vidSubj='english',vidLvlFilter='all';
+// Firebase
+var db=null,fbReady=false;
+// Auth mode
+var authM='reg';
+
+var SIM_USERS=[
+  {id:'sim1',name:"Zulfiya T.",av:"🐼",xp:4820,streak:14,wins:32,acc:88},
+  {id:'sim2',name:"Bobur M.",av:"🦁",xp:3650,streak:9,wins:25,acc:79},
+  {id:'sim3',name:"Kamola R.",av:"🐸",xp:2990,streak:6,wins:18,acc:73},
+  {id:'sim4',name:"Jasur A.",av:"🦋",xp:2450,streak:4,wins:12,acc:65},
+  {id:'sim5',name:"Nilufar S.",av:"🦄",xp:2100,streak:3,wins:9,acc:70},
+  {id:'sim6',name:"Sherzod N.",av:"🐉",xp:1890,streak:2,wins:7,acc:62},
+  {id:'sim7',name:"Dildora K.",av:"🦅",xp:1670,streak:5,wins:5,acc:68},
+];
+
+// ══════════════════════════════════════════════════
+//  FIREBASE
+// ══════════════════════════════════════════════════
+function initFB(){
+  try{
+    var fbCfg={
+      apiKey:"AIzaSyDemo_LearnWorld_Key",
+      authDomain:"learnworld-ultimate.firebaseapp.com",
+      databaseURL:"https://learnworld-default-rtdb.firebaseio.com",
+      projectId:"learnworld-ultimate"
+    };
+    if(!firebase.apps.length)firebase.initializeApp(fbCfg);
+    db=firebase.database();fbReady=true;
+    loadLiveStats();
+  }catch(e){console.log('Firebase offline',e);}
+}
+function loadLiveStats(){
+  if(!fbReady||!db)return;
+  db.ref('stats').on('value',function(snap){
+    var d=snap.val()||{};
+    animNum('sp-users',d.users||1240);
+    animNum('sp-battles',d.battles||5830);
+    animNum('sp-online',d.online||24);
+  });
+}
+function syncLeaderboard(cb){
+  if(!fbReady||!db){cb(buildLocalLB());return;}
+  db.ref('leaderboard').orderByChild('xp').limitToLast(20).once('value',function(snap){
+    var arr=[];snap.forEach(function(c){arr.unshift(c.val());});cb(arr);
+  });
+}
+function pushMyScore(){
+  if(!fbReady||!db||!U.id)return;
+  db.ref('leaderboard/'+U.id).set({name:U.name,av:U.av,xp:U.xp,streak:U.streak,wins:U.wins,acc:getAcc(),ts:Date.now()});
+}
+function watchOnline(cb){
+  if(!fbReady||!db){cb(Math.floor(Math.random()*30)+10);return;}
+  db.ref('presence').on('value',function(snap){cb(snap.numChildren());});
+}
+
+// ══════════════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════════════
+function save(){try{localStorage.setItem('lw_v4',JSON.stringify(U));}catch(e){}}
+function load(){
+  try{var s=localStorage.getItem('lw_v4');if(s){var d=JSON.parse(s);Object.assign(U,d);if(d.lang)currentLang=d.lang;L=getLang(currentLang);}}catch(e){}
+}
+
+// ══════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function getAcc(){return U.totalAnswered?Math.round((U.totalCorrect/U.totalAnswered)*100):0;}
+function getRank(){
+  if(U.xp>=10000)return{label:'Master',cls:'rc-master',emoji:'👑'};
+  if(U.xp>=5000)return{label:'Diamond',cls:'rc-diamond',emoji:'💎'};
+  if(U.xp>=2000)return{label:'Gold',cls:'rc-gold',emoji:'🥇'};
+  if(U.xp>=500)return{label:'Silver',cls:'rc-silver',emoji:'🥈'};
+  return{label:'Bronze',cls:'rc-bronze',emoji:'🥉'};
+}
+function getRankByXP(xp){
+  if(xp>=10000)return{label:'Master',cls:'rc-master',emoji:'👑'};
+  if(xp>=5000)return{label:'Diamond',cls:'rc-diamond',emoji:'💎'};
+  if(xp>=2000)return{label:'Gold',cls:'rc-gold',emoji:'🥇'};
+  if(xp>=500)return{label:'Silver',cls:'rc-silver',emoji:'🥈'};
+  return{label:'Bronze',cls:'rc-bronze',emoji:'🥉'};
+}
+function buildLocalLB(){
+  var me={id:'me',name:U.name,av:U.av,xp:U.xp,streak:U.streak,wins:U.wins,acc:getAcc(),isMe:true};
+  var all=SIM_USERS.slice();all.push(me);
+  all.sort(function(a,b){return b.xp-a.xp;});return all;
+}
+function animNum(id,target){
+  var el=document.getElementById(id);if(!el)return;
+  var current=0,steps=30,step=target/steps;
+  var t=setInterval(function(){
+    current=Math.min(current+step,target);
+    el.textContent=target>1000?Math.floor(current).toLocaleString():Math.floor(current);
+    if(current>=target)clearInterval(t);
+  },30);
+}
+var xpPopT=null;
+function showXP(msg){
+  var p=document.getElementById('xppop');
+  p.textContent=msg;p.style.animation='none';p.style.display='block';
+  void p.offsetWidth;p.style.animation='popIn .4s ease';
+  if(xpPopT)clearTimeout(xpPopT);
+  xpPopT=setTimeout(function(){p.style.display='none';},2000);
+}
+var toastT=null;
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  if(toastT)clearTimeout(toastT);
+  toastT=setTimeout(function(){t.classList.remove('show');},2800);
+}
+function showCombo(n){
+  if(n<3)return;
+  var p=document.getElementById('combo-pop');
+  document.getElementById('combo-n').textContent=n+'x';
+  p.classList.add('show');
+  setTimeout(function(){p.classList.remove('show');},1500);
+}
+function closeMilestone(){document.getElementById('milestone-popup').classList.remove('open');}
+
+// ══════════════════════════════════════════════════
+//  LANGUAGE SYSTEM
+// ══════════════════════════════════════════════════
+function renderLangScreen(){
+  // build grid
+  var grid=document.getElementById('lang-grid');
+  grid.innerHTML=LANGS.map(function(l){
+    return '<div class="lang-item'+(l.code===currentLang?' sel':'')+'" onclick="selectLang(\''+l.code+'\')">'
+      +'<span class="lang-flag">'+l.flag+'</span>'
+      +'<div style="font-weight:700;font-size:.8rem">'+l.name+'</div>'
+      +'</div>';
+  }).join('');
+  document.getElementById('lang-title').textContent=L.title||'Tilni tanlang';
+  document.getElementById('lang-sub').textContent=L.sub||'Choose your language';
+  document.getElementById('lang-search').placeholder='🔍 Search...';
+  // particles
+  var c=document.getElementById('fp-lang');if(!c)return;
+  c.innerHTML='';
+  var colors=['#7C6AF5','#A855F7','#F0C040','#22D3A5'];
+  for(var i=0;i<15;i++){
+    var d=document.createElement('div');d.className='fp';
+    var sz=Math.random()*5+3,col=colors[Math.floor(Math.random()*colors.length)];
+    d.style.cssText='width:'+sz+'px;height:'+sz+'px;background:'+col+';opacity:'+(Math.random()*.4+.2)+
+      ';left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;--fd:'+(Math.random()*6+4)+'s;--fdl:'+(Math.random()*3)+'s;border-radius:50%';
+    c.appendChild(d);
+  }
+}
+function filterLangs(q){
+  var all=document.querySelectorAll('.lang-item');
+  var lc=q.toLowerCase();
+  var idx=0;
+  LANGS.forEach(function(l,i){
+    var el=all[i];if(!el)return;
+    el.style.display=(l.name.toLowerCase().indexOf(lc)>-1||l.code.indexOf(lc)>-1)?'':'none';
+  });
+}
+function selectLang(code){
+  currentLang=code;L=getLang(code);
+  U.lang=code;save();
+  applyTranslations();
+  document.querySelectorAll('.lang-item').forEach(function(el,i){
+    el.classList.toggle('sel',LANGS[i].code===code);
+  });
+  setTimeout(function(){
+    if(U.id){go('home');}else{go('splash');}
+    toast('✅ '+LANGS.find(function(l){return l.code===code;}).name);
+  },300);
+}
+function applyTranslations(){
+  var l=L;
+  // splash
+  var st=document.getElementById('splash-tagline');if(st)st.textContent='Ultimate Learning Platform';
+  var sl=document.getElementById('sp-start');if(sl)sl.textContent=l.start;
+  var sli=document.getElementById('sp-login');if(sli)sli.textContent=l.login;
+  var scl=document.getElementById('sp-changelang');if(scl)scl.textContent='🌍 '+l.changeLang;
+  // home
+  var qa=document.getElementById('qa-battle-lbl');if(qa)qa.textContent=l.battle;
+  var qb=document.getElementById('qa-battle-sub');if(qb)qb.textContent=l.realPlayers;
+  var qc=document.getElementById('qa-ai-lbl');if(qc)qc.textContent=l.aiTutor;
+  var qd=document.getElementById('qa-ai-sub');if(qd)qd.textContent=l.aiSub;
+  var qe=document.getElementById('qa-vid-lbl');if(qe)qe.textContent=l.videos;
+  var qf=document.getElementById('qa-vid-sub');if(qf)qf.textContent=l.videosSub;
+  var qg=document.getElementById('qa-lb-lbl');if(qg)qg.textContent=l.rating;
+  var qh=document.getElementById('qa-lb-sub');if(qh)qh.textContent=l.live;
+  var ct=document.getElementById('courses-title');if(ct)ct.textContent=l.courses;
+  var sal=document.getElementById('st-acc-lbl');if(sal)sal.textContent=l.accuracy;
+  var swl=document.getElementById('st-wins-lbl');if(swl)swl.textContent=l.wins;
+  var dgl=document.getElementById('daily-goal-lbl');if(dgl)dgl.textContent=l.dailyGoal;
+  // nav bottom
+  var bnh=document.getElementById('bn-home');if(bnh)bnh.textContent=l.home;
+  var bnv=document.getElementById('bn-videos');if(bnv)bnv.textContent=l.video;
+  var bna=document.getElementById('bn-ai');if(bna)bna.textContent=l.ai;
+  var bnp=document.getElementById('bn-profile');if(bnp)bnp.textContent=l.profile;
+  // AI
+  var aht=document.getElementById('ai-hero-title');if(aht)aht.textContent=l.aiTitle;
+  var ahs=document.getElementById('ai-hero-sub');if(ahs)ahs.textContent=l.aiHeroSub;
+  var ainp=document.getElementById('ai-input');if(ainp)ainp.placeholder=l.typeQ;
+  // videos
+  var vht=document.getElementById('vid-hero-title');if(vht)vht.textContent=l.vidTitle;
+  var vhs=document.getElementById('vid-hero-sub');if(vhs)vhs.textContent=l.vidSub;
+  // profile
+  var kmt=document.getElementById('km-title');if(kmt)kmt.textContent=l.kmTitle;
+  var stt=document.getElementById('stats-title');if(stt)stt.textContent=l.statsTitle;
+  var bdt=document.getElementById('badges-title');if(bdt)bdt.textContent=l.badgesTitle;
+  var stt2=document.getElementById('settings-title');if(stt2)stt2.textContent=l.settings;
+  var dml=document.getElementById('dark-mode-lbl');if(dml)dml.textContent='🌙 '+l.darkMode;
+  var ntl=document.getElementById('notif-lbl');if(ntl)ntl.textContent='🔔 '+l.notifications;
+  var lcl=document.getElementById('lang-change-lbl');if(lcl)lcl.textContent='🌍 '+l.changeLang;
+  var pll=document.getElementById('progress-link-lbl');if(pll)pll.textContent='🔗 '+l.progressLink;
+  var cpb=document.getElementById('copy-link-btn');if(cpb)cpb.textContent=l.copy;
+  var bkh=document.getElementById('back-home-btn');if(bkh)bkh.textContent=l.backHome;
+  var lgb=document.getElementById('logout-btn');if(lgb)lgb.textContent=l.logout;
+  var lcb=document.getElementById('lang-change-btn');if(lcb)lcb.textContent=l.changeLang;
+  // battle
+  var fmb=document.getElementById('find-match-btn');if(fmb)fmb.textContent=l.findMatch;
+  var wt=document.getElementById('wait-title');if(wt)wt.textContent=l.waiting;
+  var cwb=document.getElementById('cancel-wait-btn');if(cwb)cwb.textContent=l.cancel;
+  var llg=document.getElementById('live-battles-lbl');if(llg)llg.textContent=l.liveGames;
+  // AI subject filter
+  renderAISubjectFilter();
+  renderAIQuickBtns();
+}
+
+// ══════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════
+function go(id,mode){
+  document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on');});
+  document.getElementById(id).classList.add('on');
+  var bn=document.getElementById('bnav');
+  var hide=(id==='splash'||id==='auth'||id==='onboard'||id==='lesson'||id==='langsel');
+  bn.classList.toggle('hide',hide);
+  if(id==='auth')setAuthMode(mode||'reg');
+  if(id==='onboard')renderOb();
+  if(id==='langsel')renderLangScreen();
+  ['bn0','bn1','bn2','bn3','bn4'].forEach(function(b){var el=document.getElementById(b);if(el)el.classList.remove('act');});
+  if(id==='home'){document.getElementById('bn0').classList.add('act');syncUI();renderCoursesGrid();}
+  if(id==='battle'){document.getElementById('bn1').classList.add('act');renderBattleSubjects();}
+  if(id==='videos'){document.getElementById('bn2').classList.add('act');renderVideos();}
+  if(id==='assistant'){document.getElementById('bn3').classList.add('act');renderAI();}
+  if(id==='profile'){document.getElementById('bn4').classList.add('act');renderProfile();}
+  if(id==='leaderboard'){renderLeaderboard();}
+  var el=document.getElementById(id);if(el)el.scrollTop=0;
+}
+
+// ══════════════════════════════════════════════════
+//  ONBOARDING
+// ══════════════════════════════════════════════════
+var OB_STEPS=[
+  {num:'01/04',prog:25,title:null,emoji:'🎓',type:'list',key:'level',
+   items:[{ic:'🌱',titleKey:'Boshlang\'ich',desc:'Yangidan boshlayman',val:'beginner'},{ic:'📗',titleKey:'O\'rta',desc:'Biroz bilaman',val:'middle'},{ic:'🔥',titleKey:'Ilg\'or',desc:'Chuqur bilaman',val:'advanced'}]},
+  {num:'02/04',prog:50,title:null,emoji:'🎯',type:'grid',key:'goal',
+   items:[{ic:'💼',titleKey:'Karyera',val:'career'},{ic:'📝',titleKey:'Imtihon',val:'exam'},{ic:'🎨',titleKey:'Hobby',val:'hobby'},{ic:'✈️',titleKey:'Sayohat',val:'travel'},{ic:'👶',titleKey:'Bolam',val:'kids'},{ic:'🌍',titleKey:'Umumiy',val:'general'}]},
+  {num:'03/04',prog:75,title:null,emoji:'⏰',type:'list',key:'daily',
+   items:[{ic:'⚡',titleKey:'5 daqiqa',desc:'Yengil rejim',val:5},{ic:'🎯',titleKey:'10 daqiqa',desc:'Oddiy rejim',val:10},{ic:'💪',titleKey:'20 daqiqa',desc:'Jiddiy rejim',val:20}]},
+  {num:'04/04',prog:100,title:null,emoji:'📚',type:'grid',key:'mainSubject',
+   items:[{ic:'🇬🇧',titleKey:'Ingliz tili',val:'english'},{ic:'🔢',titleKey:'Matematika',val:'math'},{ic:'🧬',titleKey:'Biologiya',val:'science'},{ic:'🏛️',titleKey:'Tarix',val:'history'},{ic:'💻',titleKey:'Dasturlash',val:'coding'},{ic:'🌀',titleKey:'Aralash',val:'mix'}]}
+];
+var OB_TITLES=['Darajangiz?','Maqsadingiz?','Kunlik vaqt?','Fan tanlang'];
+function renderOb(){
+  var s=OB_STEPS[obStep-1];
+  document.getElementById('ob-step-num').textContent=s.num;
+  document.getElementById('ob-prog').style.width=s.prog+'%';
+  var html='<span class="ob-emoji-big">'+s.emoji+'</span>'+
+    '<div class="ob-title">'+OB_TITLES[obStep-1]+'</div>'+
+    '<div class="ob-sub">Sizga mos darslar tanlaymiz</div>';
+  if(s.type==='list'){
+    html+='<div class="ob-list">';
+    s.items.forEach(function(it){
+      html+='<div class="ob-item'+(obData[s.key]===it.val?' sel':'')+'" onclick="selOb(\''+s.key+'\',\''+it.val+'\',this)">'+
+        '<span class="ob-item-ic">'+it.ic+'</span><div><b>'+it.titleKey+'</b><div style="font-size:.76rem;color:var(--muted);margin-top:1px">'+it.desc+'</div></div></div>';
+    });
+    html+='</div>';
+  }else{
+    html+='<div class="ob-grid">';
+    s.items.forEach(function(it){
+      html+='<div class="ob-grid-item'+(obData[s.key]===it.val?' sel':'')+'" onclick="selOb(\''+s.key+'\',\''+it.val+'\',this)">'+
+        '<div style="font-size:1.6rem;margin-bottom:.3rem">'+it.ic+'</div><div style="font-weight:700;font-size:.82rem">'+it.titleKey+'</div></div>';
+    });
+    html+='</div>';
+  }
+  html+='<button class="btn btn-glow" style="width:100%;margin-top:1.2rem" onclick="'+(obStep===OB_STEPS.length?'finishOb()':'nextOb()')+'">'+(obStep===OB_STEPS.length?'Boshlaylik! 🚀':'Davom ▶')+'</button>';
+  document.getElementById('ob-content').innerHTML=html;
+}
+function selOb(key,val,el){
+  obData[key]=val;
+  document.querySelectorAll('.ob-item,.ob-grid-item').forEach(function(e){e.classList.remove('sel');});
+  el.classList.add('sel');
+}
+function nextOb(){if(obStep<OB_STEPS.length){obStep++;renderOb();}}
+function finishOb(){
+  if(obData.level)U.level=obData.level;
+  if(obData.goal)U.goal=obData.goal;
+  if(obData.daily)U.daily=obData.daily;
+  go('auth','reg');
+}
+
+// ══════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════
+function setAuthMode(m){
+  authM=m;
+  var rf=document.getElementById('reg-f');
+  if(m==='reg'){
+    document.getElementById('at').textContent='Hisob yaratish';
+    document.getElementById('as').textContent="Dunyoni o'rganishni boshlang!";
+    rf.style.display='block';
+    document.getElementById('aswitch').innerHTML="Hisobingiz bormi? <span onclick=\"go('auth','login')\">Kirish</span>";
+  }else{
+    document.getElementById('at').textContent='Xush kelibsiz!';
+    document.getElementById('as').textContent="O'rganishni davom eting 💪";
+    rf.style.display='none';
+    document.getElementById('aswitch').innerHTML="Hisobingiz yo'qmi? <span onclick=\"go('auth','reg')\">Ro'yxatdan o'tish</span>";
+  }
+  // render avatars
+  var ag=document.getElementById('av-grid');
+  if(ag){
+    var avs=['🦊','🐼','🦁','🐸','🦋','🦄','🐉','🦅','🐺','🐯','🦈','🦉'];
+    ag.innerHTML=avs.map(function(a){return'<div class="av-btn'+(U.av===a?' sel':'')+'" data-av="'+a+'" onclick="pickAv(this)">'+a+'</div>';}).join('');
+  }
+}
+function pickAv(el){
+  document.querySelectorAll('.av-btn').forEach(function(a){a.classList.remove('sel');});
+  el.classList.add('sel');U.av=el.dataset.av;
+}
+function doAuth(){
+  if(authM==='reg'){var n=document.getElementById('rn').value.trim();if(n)U.name=n;}
+  if(!U.id)U.id='user_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);
+  save();applyTranslations();syncUI();go('home');pushMyScore();
+  toast('🎉 Xush kelibsiz, '+U.name+'!');
+}
+
+// ══════════════════════════════════════════════════
+//  SYNC UI
+// ══════════════════════════════════════════════════
+function syncUI(){
+  var r=getRank();
+  var n=document.getElementById('gname');if(n)n.textContent=U.name;
+  var nav=document.getElementById('nav-av');if(nav)nav.textContent=U.av;
+  var sc=document.getElementById('sc');if(sc)sc.textContent=U.streak;
+  var xc=document.getElementById('xc');if(xc)xc.textContent=U.xp>=1000?(U.xp/1000).toFixed(1)+'K':U.xp;
+  var pav=document.getElementById('pav');if(pav)pav.textContent=U.av;
+  var pnm=document.getElementById('pnm');if(pnm)pnm.textContent=U.name;
+  var ph=document.getElementById('p-handle');if(ph)ph.textContent='@'+U.name.toLowerCase().replace(/\s+/g,'_')+'_lw';
+  var ps1=document.getElementById('ps1');if(ps1)ps1.textContent=U.streak;
+  var ps2=document.getElementById('ps2');if(ps2)ps2.textContent=U.xp.toLocaleString();
+  var psw=document.getElementById('ps-wins');if(psw)psw.textContent=U.wins;
+  var psa=document.getElementById('ps-acc');if(psa)psa.textContent=getAcc()+'%';
+  var prb=document.getElementById('p-rank-badge');if(prb)prb.innerHTML=r.emoji+' '+r.label;
+  var hrb=document.getElementById('hero-rank');if(hrb)hrb.innerHTML=r.emoji+' '+r.label;
+  var plb=document.getElementById('plevel-badge');if(plb)plb.textContent='Lv.'+(Math.floor(U.xp/200)+1);
+  var pct=Math.min(100,Math.round((U.done/5)*100));
+  var dpf=document.getElementById('dpfill');if(dpf)dpf.style.width=pct+'%';
+  var dpc=document.getElementById('dpct');if(dpc)dpc.textContent=pct+'%';
+  var dpt=document.getElementById('dptext');if(dpt)dpt.textContent=U.done+' / 5 '+L.lessons;
+  var sa=document.getElementById('st-acc');if(sa)sa.textContent=getAcc()+'%';
+  var ss=document.getElementById('st-str');if(ss)ss.textContent=U.streak;
+  var sx=document.getElementById('st-xp');if(sx)sx.textContent=U.xp.toLocaleString();
+  var sw=document.getElementById('st-wins');if(sw)sw.textContent=U.wins;
+  var h=new Date().getHours();
+  var hm=document.getElementById('hero-msg');
+  if(hm)hm.textContent=h<5?'Kechasi ham o\'qilyapsizmi? 🌙':h<12?'Xayrli tong! ☀️':h<18?'Bugun ham maqsadingizga yaqinlashing! 📖':'Kechqurun ham unutmadingiz 🌙';
+  var hg=document.getElementById('hero-greet');if(hg)hg.innerHTML=L.hello+', <span id="gname">'+U.name+'</span> 👋';
+  applyDark(U.darkMode);
+}
+
+// ══════════════════════════════════════════════════
+//  DARK MODE
+// ══════════════════════════════════════════════════
+function applyDark(d){
+  document.body.classList.toggle('light',!d);
+  var sw=document.getElementById('dark-sw');if(sw)sw.classList.toggle('on',d);
+  var dt=document.getElementById('dark-toggle');if(dt)dt.textContent=d?'☀️':'🌙';
+}
+function toggleDark(){U.darkMode=!U.darkMode;applyDark(U.darkMode);save();}
+function toggleNotif(){
+  U.notif=!U.notif;
+  var sw=document.getElementById('notif-sw');if(sw)sw.classList.toggle('on',U.notif);
+  save();toast(U.notif?'🔔 '+L.notifications+' yoqildi':'🔕 O\'chirildi');
+}
+
+// ══════════════════════════════════════════════════
+//  COURSES
+// ══════════════════════════════════════════════════
+function renderCoursesGrid(){
+  var g=document.getElementById('courses-grid');if(!g)return;
+  var subjs=L.subjects||{english:"Ingliz tili",math:"Matematika",science:"Fan",history:"Tarix",coding:"Dasturlash"};
+  var lvls=L.subLevels||{english:"A1–C1",math:"7–11",science:"Asosiy",history:"Tarix",coding:"Boshlang'ich"};
+  g.innerHTML=Object.keys(COURSE_META).map(function(k){
+    var m=COURSE_META[k];var prog=U.courseProgress[k]||0;
+    var xp=U.courseXP[k]||0;var acc=U.courseAcc[k]||[];
+    var accPct=acc.length?Math.round(acc.reduce(function(a,b){return a+b;},0)/acc.length*100):0;
+    return '<div class="ccard" onclick="startLesson(\''+k+'\')">'+
+      '<div class="ccard-icon">'+m.icon+'</div>'+
+      '<div class="ccard-name">'+(subjs[k]||k)+'</div>'+
+      '<div class="ccard-lvl">'+(lvls[k]||'')+'</div>'+
+      '<div class="ccard-stats"><span class="ccard-xp">'+xp+' XP</span><span class="ccard-acc">'+accPct+'%</span></div>'+
+      '<div class="mbar"><div class="mfill '+m.grad+'" style="width:'+prog+'%"></div></div></div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  LESSON
+// ══════════════════════════════════════════════════
+function startLesson(type){
+  curLessonType=type;
+  curLesson=getQuestionsForLesson(type,U.level);
+  cQ=0;lesXP=0;lives=3;comboCount=0;
+  document.getElementById('h1').classList.remove('lost');
+  document.getElementById('h2').classList.remove('lost');
+  document.getElementById('h3').classList.remove('lost');
+  go('lesson');renderQ();
+}
+function renderQ(){
+  var body=document.getElementById('lbody');
+  var lpb=document.getElementById('lpb');
+  if(lpb)lpb.style.width=Math.round((cQ/curLesson.length)*100)+'%';
+  if(cQ>=curLesson.length){finishLesson();return;}
+  var q=curLesson[cQ];
+  var letters=['A','B','C','D'];
+  var opts=q.opts.map(function(o,i){
+    return '<button class="opt" onclick="checkA(this,'+i+','+q.ans+','+q.pts+')" style="animation:screenIn .2s ease '+(.05*i)+'s both">'+
+      '<span class="opt-letter">'+letters[i]+'</span>'+escH(o)+'</button>';
+  }).join('');
+  body.innerHTML='<div class="q-card">'+
+    '<div class="q-tag">'+L.question+' '+(cQ+1)+' / '+curLesson.length+'</div>'+
+    '<div class="q-txt" style="font-size:1.1rem;font-weight:700;margin-bottom:1.2rem;line-height:1.5">'+escH(q.q)+'</div>'+
+    '<div class="opts-list">'+opts+'</div>'+
+    '<div class="fb-banner" id="fb"></div>'+
+    '</div>';
+}
+function checkA(btn,chosen,correct,pts){
+  var allOpts=document.querySelectorAll('.opt');
+  allOpts.forEach(function(b){b.onclick=null;});
+  var fb=document.getElementById('fb');
+  var isCorrect=(chosen===correct);
+  U.totalAnswered++;
+  if(isCorrect){
+    btn.classList.add('ok');
+    fb.className='fb-banner ok';
+    fb.innerHTML='✅ '+L.correctAns+' <b>+'+pts+' XP</b>';
+    lesXP+=pts;U.xp+=pts;U.totalCorrect++;comboCount++;
+    if(!U.courseAcc[curLessonType])U.courseAcc[curLessonType]=[];
+    U.courseAcc[curLessonType].push(1);
+    showXP('+'+pts+' XP ✨');
+    if(comboCount>=3)showCombo(comboCount);
+    setTimeout(function(){cQ++;renderQ();},1200);
+  }else{
+    btn.classList.add('no');
+    allOpts[correct].classList.add('ok');
+    fb.className='fb-banner no';
+    fb.innerHTML='❌ '+L.wrongAns+' <b>'+escH(curLesson[cQ].opts[correct])+'</b>';
+    comboCount=0;
+    if(!U.courseAcc[curLessonType])U.courseAcc[curLessonType]=[];
+    U.courseAcc[curLessonType].push(0);
+    lives--;updateHearts();
+    setTimeout(function(){cQ++;renderQ();},1600);
+  }
+  save();
+}
+function finishLesson(){
+  U.done=Math.min(5,U.done+1);
+  var cp=U.courseProgress;
+  if(!cp[curLessonType])cp[curLessonType]=0;
+  cp[curLessonType]=Math.min(100,cp[curLessonType]+10);
+  if(!U.courseXP[curLessonType])U.courseXP[curLessonType]=0;
+  U.courseXP[curLessonType]+=lesXP;
+  save();pushMyScore();
+  var acc=U.courseAcc[curLessonType]||[];
+  var lastAcc=acc.length?Math.round(acc.slice(-curLesson.length).reduce(function(a,b){return a+b;},0)/curLesson.length*100):0;
+  document.getElementById('lbody').innerHTML=
+    '<div class="finish-card">'+
+    '<div class="finish-ring">🎉</div>'+
+    '<div class="finish-title">'+L.congrats+'</div>'+
+    '<div class="finish-sub">'+L.lessonDone+'</div>'+
+    '<div class="finish-stats">'+
+      '<div class="fin-stat"><div class="fin-stat-n" style="color:var(--grn)">+'+lesXP+'</div><div class="fin-stat-l">XP</div></div>'+
+      '<div class="fin-stat"><div class="fin-stat-n" style="color:var(--p)">'+lastAcc+'%</div><div class="fin-stat-l">'+L.accuracy+'</div></div>'+
+      '<div class="fin-stat"><div class="fin-stat-n" style="color:var(--acc)">'+comboCount+'x</div><div class="fin-stat-l">Combo</div></div>'+
+    '</div>'+
+    '<button class="btn btn-glow" onclick="go(\'home\')" style="width:100%;margin-bottom:.7rem">🏠 '+L.home+'</button>'+
+    '<button class="btn btn-glass" onclick="go(\'battle\')" style="width:100%">⚔️ '+L.battle+'</button>'+
+    '</div>';
+  // Check for milestone
+  checkMilestone();
+}
+function updateHearts(){
+  for(var i=1;i<=3;i++)document.getElementById('h'+i).classList.toggle('lost',i>lives);
+}
+function checkMilestone(){
+  var prev=Math.floor((U.xp-lesXP)/200);
+  var curr=Math.floor(U.xp/200);
+  if(curr>prev){
+    document.getElementById('ms-emoji').textContent='⬆️';
+    document.getElementById('ms-title').textContent='Lv.'+curr+' ✨';
+    document.getElementById('ms-sub').textContent='Yangi daraja! '+L.congrats;
+    document.getElementById('milestone-popup').classList.add('open');
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  VIDEOS
+// ══════════════════════════════════════════════════
+function renderVideos(){
+  // Render tabs
+  var tabs=document.getElementById('vid-tabs');
+  var subjs=L.subjects||{english:"Ingliz tili",math:"Matematika",science:"Fan",history:"Tarix",coding:"Dasturlash"};
+  var icons=COURSE_META;
+  tabs.innerHTML=Object.keys(VIDEOS).map(function(k){
+    return '<div class="vid-tab'+(k===vidSubj?' act':'')+'" onclick="switchVidTab(\''+k+'\')">'+icons[k].icon+' '+(subjs[k]||k)+'</div>';
+  }).join('');
+  renderVidGrid();
+}
+function switchVidTab(k){
+  vidSubj=k;
+  document.querySelectorAll('.vid-tab').forEach(function(t,i){
+    t.classList.toggle('act',Object.keys(VIDEOS)[i]===k);
+  });
+  renderVidGrid();
+}
+function filterVideos(lvl,btn){
+  vidLvlFilter=lvl;
+  document.querySelectorAll('#vid-level-filter .btn').forEach(function(b){b.classList.remove('btn-glow','act-filter');b.classList.add('btn-glass');});
+  btn.classList.remove('btn-glass');btn.classList.add('btn-glow','act-filter');
+  renderVidGrid();
+}
+function renderVidGrid(){
+  var g=document.getElementById('vid-grid');if(!g)return;
+  var vids=VIDEOS[vidSubj]||[];
+  if(vidLvlFilter!=='all')vids=vids.filter(function(v){return v.level===vidLvlFilter;});
+  // also filter based on user level
+  var lvlMap={beginner:'beginner',middle:'intermediate',advanced:'advanced'};
+  var userLvl=lvlMap[U.level]||'intermediate';
+  // Recommend user-level first
+  var sorted=vids.slice().sort(function(a,b){
+    var ap=(a.level===userLvl)?0:1,bp=(b.level===userLvl)?0:1;return ap-bp;
+  });
+  if(!sorted.length){g.innerHTML='<div style="text-align:center;padding:2rem;color:var(--muted)">Hozircha video yo\'q</div>';return;}
+  g.innerHTML=sorted.map(function(v){
+    var lvlClass=v.level==='beginner'?'beginner':v.level==='intermediate'?'intermediate':'advanced';
+    var lvlLabel=v.level==='beginner'?'🌱 Boshlang\'ich':v.level==='intermediate'?'📗 O\'rta':'🔥 Ilg\'or';
+    return '<div class="vid-card" onclick="openVideo(\''+v.ytId+'\',\''+escH(v.title).replace(/'/g,"\\'")+'\')">'
+      +'<div class="vid-thumb">'
+      +'<img class="vid-thumb-img" src="'+v.thumb+'" onerror="this.style.display=\'none\'" alt="" loading="lazy">'
+      +'<div class="vid-play-btn">▶</div>'
+      +'<div class="vid-duration">'+v.duration+'</div>'
+      +'<div class="vid-level-badge '+lvlClass+'">'+lvlLabel+'</div>'
+      +'</div>'
+      +'<div class="vid-info">'
+      +'<div class="vid-title">'+escH(v.title)+'</div>'
+      +'<div class="vid-meta"><span class="vid-channel">'+escH(v.channel)+'</span><span>👁 '+v.views+'</span></div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+function openVideo(ytId,title){
+  var wrap=document.getElementById('vid-player-wrap');
+  var iframe=document.getElementById('vid-player-iframe');
+  iframe.src='https://www.youtube.com/embed/'+ytId+'?autoplay=1&rel=0';
+  document.getElementById('vid-player-title').textContent=title;
+  document.getElementById('vid-player-meta').textContent='YouTube';
+  wrap.classList.add('open');
+}
+function closeVideoPlayer(){
+  var iframe=document.getElementById('vid-player-iframe');
+  iframe.src='';
+  document.getElementById('vid-player-wrap').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════
+//  AI ASSISTANT (Claude API)
+// ══════════════════════════════════════════════════
+var aiThinking=false;
+function renderAI(){
+  renderAISubjectFilter();
+  renderAIQuickBtns();
+  if(!aiMsgs.length){
+    aiMsgs=[{role:'bot',text:L.aiGreet||"Salom! Men sizning AI o'qituvchingizman."}];
+  }
+  renderAIMsgs();
+}
+function renderAISubjectFilter(){
+  var el=document.getElementById('ai-subj-filter');if(!el)return;
+  var subjs=L.subjects||{english:"Ingliz tili",math:"Matematika",science:"Fan",history:"Tarix",coding:"Dasturlash"};
+  var all='all';
+  var items=[{k:'all',label:'🌍 Barchasi'}];
+  Object.keys(subjs).forEach(function(k){items.push({k:k,label:COURSE_META[k].icon+' '+subjs[k]});});
+  el.innerHTML=items.map(function(it){
+    return '<div class="ai-sf'+(aiSubj===it.k?' act':'')+'" onclick="setAISubj(\''+it.k+'\')">'+escH(it.label)+'</div>';
+  }).join('');
+}
+function renderAIQuickBtns(){
+  var el=document.getElementById('ai-quick-btns');if(!el)return;
+  var quicks=L.aiQuicks||['📚 Ingliz tili','🔢 Matematika','🧬 Biologiya','🏛️ Tarix','💻 Dasturlash'];
+  el.innerHTML=quicks.map(function(q){
+    return '<div class="ai-quick" onclick="sendAIQuick(\''+escH(q)+'\')">'+escH(q)+'</div>';
+  }).join('');
+}
+function setAISubj(k){
+  aiSubj=k;
+  document.querySelectorAll('.ai-sf').forEach(function(el,i){
+    var items=['all','english','math','science','history','coding'];
+    el.classList.toggle('act',items[i]===k);
+  });
+}
+function sendAIQuick(q){
+  document.getElementById('ai-input').value=q;
+  sendAIMsg();
+}
+function renderAIMsgs(){
+  var el=document.getElementById('ai-msgs');if(!el)return;
+  el.innerHTML=aiMsgs.map(function(m){
+    return '<div class="ai-msg '+m.role+(m.thinking?' thinking':'')+'">'+escH(m.text)+'</div>';
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function clearAIChat(){
+  aiMsgs=[{role:'bot',text:L.aiGreet||"Salom! Men sizning AI o'qituvchingizman."}];
+  renderAIMsgs();
+}
+async function sendAIMsg(){
+  if(aiThinking)return;
+  var inp=document.getElementById('ai-input');
+  var txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  aiMsgs.push({role:'user',text:txt});
+  aiMsgs.push({role:'bot',text:'⏳ Fikrlamoqda...',thinking:true});
+  renderAIMsgs();
+  document.getElementById('ai-send-btn').disabled=true;
+  aiThinking=true;
+
+  var subj=L.subjects&&aiSubj!=='all'?(L.subjects[aiSubj]||aiSubj):'';
+  var sysPrompt="Siz "+U.name+" ismli o'quvchiga yordam beradigan AI o'qituvchisiz. "
+    +"O'quvchining darajasi: "+U.level+". "
+    +(subj?"Asosiy fan: "+subj+". ":'')
+    +"Tanlangan interfeys tili: "+(L.title||'O\'zbek')+". "
+    +"Javoblaringiz o'sha tilda bo'lsin. Qisqa, aniq va tushunarli javob bering. "
+    +"Misollar bilan tushuntiring. Matematika formulalarini oddiy matn formatida yozing.";
+
+  try{
+    var msgs=[];
+    aiMsgs.slice(0,-1).forEach(function(m){
+      if(!m.thinking)msgs.push({role:m.role==='user'?'user':'assistant',content:m.text});
+    });
+    // last user message already pushed via txt
+    var res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:sysPrompt,
+        messages:msgs
+      })
+    });
+    var data=await res.json();
+    var reply='';
+    if(data.content&&data.content.length){
+      reply=data.content.filter(function(c){return c.type==='text';}).map(function(c){return c.text;}).join('\n');
+    }else if(data.error){reply='Xato: '+data.error.message;}
+    else{reply='Javob olishda xatolik.';}
+    aiMsgs[aiMsgs.length-1]={role:'bot',text:reply};
+  }catch(e){
+    aiMsgs[aiMsgs.length-1]={role:'bot',text:"Tarmoq xatosi. Iltimos qayta urinib ko'ring."};
+  }
+  renderAIMsgs();
+  document.getElementById('ai-send-btn').disabled=false;
+  aiThinking=false;
+}
+
+// ══════════════════════════════════════════════════
+//  LEADERBOARD
+// ══════════════════════════════════════════════════
+function switchLbTab(t){
+  lbTab=t;
+  [0,1,2].forEach(function(i){var el=document.getElementById('lbt'+i);if(el)el.classList.toggle('act',i===t);});
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  var el=document.getElementById('lb-main');if(!el)return;
+  syncLeaderboard(function(all){
+    if(!all||!all.length)all=buildLocalLB();
+    if(lbTab===1)all=all.map(function(u){return Object.assign({},u,{xp:Math.round(u.xp*1.35)});});
+    else if(lbTab===2)all=all.map(function(u){return Object.assign({},u,{xp:Math.round(u.xp*4.8)});});
+    all.sort(function(a,b){return b.xp-a.xp;});
+    var myRank=all.findIndex(function(u){return u.isMe||u.id==='me';})+1;
+    var ranks=['🥇','🥈','🥉'];
+    el.innerHTML=all.map(function(u,i){
+      var r=i<3?ranks[i]:(i+1)+'';
+      var rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+      var uRank=getRankByXP(u.xp);
+      return '<div class="lb-row'+(u.isMe||u.id==='me'?' me':'')+'">'+
+        '<div class="lb-rank '+rc+'">'+r+'</div>'+
+        '<div class="lb-av">'+u.av+'</div>'+
+        '<div class="lb-info">'+
+          '<div class="lb-name">'+escH(u.name)+(u.isMe||u.id==='me'?' <span style="font-size:.68rem;color:var(--p)">(Siz)</span>':'')+'</div>'+
+          '<div class="lb-meta">'+
+            '<span class="lb-chip lc-online"><span class="live-dot"></span>online</span>'+
+            (u.streak?'<span class="lb-chip lc-streak">🔥'+u.streak+'</span>':'')+
+            '<span class="rank-chip '+uRank.cls+'">'+uRank.emoji+' '+uRank.label+'</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="lb-right"><div class="lb-xp">'+u.xp.toLocaleString()+'</div><div class="lb-acc">'+(u.acc||0)+'%</div></div>'+
+        '</div>';
+    }).join('');
+    var lmp=document.getElementById('lb-my-pos');if(lmp)lmp.textContent=myRank?'#'+myRank:'';
+  });
+  watchOnline(function(n){var lo=document.getElementById('lb-online');if(lo)lo.textContent=n+' '+L.live;});
+}
+
+// ══════════════════════════════════════════════════
+//  BATTLE
+// ══════════════════════════════════════════════════
+function renderBattleSubjects(){
+  var g=document.getElementById('battle-subject-grid');if(!g)return;
+  var subjs=L.subjects||{english:"Ingliz tili",math:"Matematika",science:"Fan",history:"Tarix",coding:"Dasturlash"};
+  var subs=['mix'].concat(Object.keys(COURSE_META));
+  g.innerHTML=subs.map(function(k){
+    var m=COURSE_META[k]||{icon:'🌀'};
+    return '<div class="ccard" style="padding:.7rem" onclick="selBSubject(\''+k+'\',this)">'+
+      '<div style="font-size:1.4rem;margin-bottom:.2rem">'+m.icon+'</div>'+
+      '<div style="font-weight:700;font-size:.8rem">'+(k==='mix'?'🌀 Aralash':(subjs[k]||k))+'</div></div>';
+  }).join('');
+  highlightBSub(subs);
+}
+function highlightBSub(subs){
+  var s=subs||['mix'].concat(Object.keys(COURSE_META));
+  document.querySelectorAll('#battle-subject-grid .ccard').forEach(function(c,i){
+    c.style.borderColor=(s[i]===battleSubject)?'var(--p)':'';
+  });
+}
+function selBSubject(k){battleSubject=k;renderBattleSubjects();}
+function selBMode(m){
+  battleMode=m;
+  document.querySelectorAll('.bmode').forEach(function(b){b.classList.remove('sel');});
+  var el=document.getElementById('bm-'+m);if(el)el.classList.add('sel');
+}
+function findBattleMatch(){
+  document.getElementById('battle-lobby').style.display='none';
+  document.getElementById('battle-waiting').style.display='block';
+  document.getElementById('battle-result').style.display='none';
+  document.getElementById('battle-game').classList.remove('active');
+  var t=Math.floor(Math.random()*3000)+1500;
+  setTimeout(function(){startBattle();},t);
+}
+function cancelWait(){
+  document.getElementById('battle-waiting').style.display='none';
+  document.getElementById('battle-lobby').style.display='block';
+}
+function startBattle(){
+  var opponents=[{name:"Jasur A.",av:"🦋"},{name:"Zulfiya T.",av:"🐼"},{name:"Bobur M.",av:"🦁"},{name:"Kamola R.",av:"🐸"}];
+  var opp=opponents[Math.floor(Math.random()*opponents.length)];
+  document.getElementById('vs-me-av').textContent=U.av;
+  document.getElementById('vs-me-name').textContent=U.name;
+  document.getElementById('vs-opp-av').textContent=opp.av;
+  document.getElementById('vs-opp-name').textContent=opp.name;
+  document.getElementById('vs-me-score').textContent='0';
+  document.getElementById('vs-opp-score').textContent='0';
+  bMyScore=0;bOppScore=0;
+  document.getElementById('battle-waiting').style.display='none';
+  document.getElementById('battle-game').classList.add('active');
+  var subj=battleSubject==='mix'?Object.keys(COURSE_META)[Math.floor(Math.random()*5)]:battleSubject;
+  curLesson=getQuestionsForLesson(subj,U.level).slice(0,5);
+  cQ=0;renderVsQ();
+}
+function renderVsQ(){
+  if(cQ>=curLesson.length){finishBattle();return;}
+  var q=curLesson[cQ];
+  document.getElementById('vs-qn').textContent=cQ+1;
+  document.getElementById('vs-qtot').textContent=curLesson.length;
+  document.getElementById('vs-qtxt').textContent=q.q;
+  var letters=['A','B','C','D'];
+  document.getElementById('vs-opts').innerHTML=q.opts.map(function(o,i){
+    return '<button class="opt" onclick="checkVsA(this,'+i+','+q.ans+','+q.pts+')"><span class="opt-letter">'+letters[i]+'</span>'+escH(o)+'</button>';
+  }).join('');
+  document.getElementById('vs-fb').className='fb-banner';
+  // Timer
+  var tf=document.getElementById('q-time-fill');if(tf)tf.style.width='100%';
+  if(bTimer)clearInterval(bTimer);
+  var t=100;
+  bTimer=setInterval(function(){
+    t-=2;if(tf)tf.style.width=t+'%';
+    if(t<=0){
+      clearInterval(bTimer);
+      // opp scores randomly
+      if(Math.random()<0.55){bOppScore+=q.pts;document.getElementById('vs-opp-score').textContent=bOppScore;}
+      setTimeout(function(){cQ++;renderVsQ();},600);
+    }
+  },200);
+}
+function checkVsA(btn,chosen,correct,pts){
+  if(bTimer)clearInterval(bTimer);
+  document.querySelectorAll('#vs-opts .opt').forEach(function(b){b.onclick=null;});
+  var fb=document.getElementById('vs-fb');
+  var isCorrect=(chosen===correct);
+  U.totalAnswered++;
+  if(isCorrect){
+    btn.classList.add('ok');
+    fb.className='fb-banner ok';
+    fb.innerHTML='✅ '+L.correctAns+' +'+pts+' XP';
+    bMyScore+=pts;U.xp+=pts;U.totalCorrect++;
+    document.getElementById('vs-me-score').textContent=bMyScore;
+    showXP('+'+pts+' XP');
+  }else{
+    btn.classList.add('no');
+    document.querySelectorAll('#vs-opts .opt')[correct].classList.add('ok');
+    fb.className='fb-banner no';
+    fb.innerHTML='❌ '+L.wrongAns+' '+escH(curLesson[cQ].opts[correct]);
+    bOppScore+=Math.floor(pts*0.7);
+    document.getElementById('vs-opp-score').textContent=bOppScore;
+  }
+  var prog=document.getElementById('vs-prog');
+  if(prog){var p=bMyScore+bOppScore;prog.style.width=(p?Math.round(bMyScore/p*100):50)+'%';}
+  save();
+  setTimeout(function(){cQ++;renderVsQ();},1400);
+}
+function finishBattle(){
+  if(bTimer)clearInterval(bTimer);
+  document.getElementById('battle-game').classList.remove('active');
+  document.getElementById('battle-result').style.display='block';
+  var won=bMyScore>bOppScore,draw=bMyScore===bOppScore;
+  if(won){U.wins++;document.getElementById('br-emoji').textContent='🏆';document.getElementById('br-title').textContent="G'alaba!";}
+  else if(draw){U.draws++;document.getElementById('br-emoji').textContent='🤝';document.getElementById('br-title').textContent="Durrang!";}
+  else{U.losses++;document.getElementById('br-emoji').textContent='😤';document.getElementById('br-title').textContent="Mag'lubiyat!";}
+  document.getElementById('br-sub').textContent=bMyScore+' — '+bOppScore;
+  document.getElementById('br-stats').innerHTML=
+    '<div class="stat-box"><div class="stat-n" style="color:var(--grn)">'+bMyScore+'</div><div class="stat-l">Sizning ball</div></div>'+
+    '<div class="stat-box"><div class="stat-n" style="color:var(--red)">'+bOppScore+'</div><div class="stat-l">Raqib ball</div></div>';
+  save();pushMyScore();
+  setTimeout(function(){document.getElementById('battle-lobby').style.display='block';document.getElementById('battle-result').style.display='none';},6000);
+}
+
+// ══════════════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════════════
+function renderProfile(){
+  var subjs=L.subjects||{english:"Ingliz tili",math:"Matematika",science:"Fan",history:"Tarix",coding:"Dasturlash"};
+  var g1s=['g1','g2','g3','g4','g5'];
+  var km=document.getElementById('km-chart');
+  if(km){
+    km.innerHTML=Object.keys(COURSE_META).map(function(k,i){
+      var prog=U.courseProgress[k]||0;
+      return '<div class="km-bar-wrap">'+
+        '<div class="km-bar-bg"><div class="km-bar-fill '+g1s[i]+'" style="height:'+prog+'%"></div></div>'+
+        '<div class="km-bar-label">'+(COURSE_META[k].icon)+'</div></div>';
+    }).join('');
+  }
+  var acc=getAcc();
+  var ring=document.getElementById('acc-ring');
+  if(ring){var offset=251.2-(251.2*acc/100);ring.style.strokeDashoffset=offset;}
+  var ap=document.getElementById('acc-pct');if(ap)ap.textContent=acc+'%';
+  var pms=document.getElementById('prof-mini-stats');
+  if(pms){
+    var totalLvl=Math.floor(U.xp/200)+1;
+    pms.innerHTML=
+      '<div class="stat-box"><div class="stat-n stat-str">'+U.streak+'</div><div class="stat-l">Streak</div></div>'+
+      '<div class="stat-box"><div class="stat-n stat-wins">'+U.wins+'</div><div class="stat-l">'+L.wins+'</div></div>'+
+      '<div class="stat-box"><div class="stat-n stat-xp">'+U.xp+'</div><div class="stat-l">XP</div></div>'+
+      '<div class="stat-box"><div class="stat-n" style="color:var(--sky)">Lv.'+totalLvl+'</div><div class="stat-l">Level</div></div>';
+  }
+  // Badges
+  var BADGES=[
+    {ic:'🔥',nm:'Streak Master',earn:U.streak>=7},
+    {ic:'⚡',nm:"Tez O'quvchi",earn:U.maxCombo>=3},
+    {ic:'🌍',nm:'Global Citizen',earn:U.totalAnswered>=50},
+    {ic:'⚔️',nm:'Jangchi',earn:U.wins>=5},
+    {ic:'💎',nm:'Diamond',earn:U.xp>=5000},
+    {ic:'👑',nm:'Liga Qiroli',earn:U.xp>=10000},
+    {ic:'🧠',nm:'Daho',earn:getAcc()>=90&&U.totalAnswered>=20},
+    {ic:'🏆',nm:'Champion',earn:U.wins>=20},
+  ];
+  var bw=document.getElementById('badges-wrap');
+  if(bw)bw.innerHTML=BADGES.map(function(b){
+    return '<div class="bdg"><div class="bdg-ic '+(b.earn?'earned':'locked')+'">'+b.ic+'</div><div class="bdg-nm">'+b.nm+'</div></div>';
+  }).join('');
+  // Settings toggles
+  var ds=document.getElementById('dark-sw');if(ds)ds.classList.toggle('on',U.darkMode);
+  var ns=document.getElementById('notif-sw');if(ns)ns.classList.toggle('on',U.notif);
+}
+
+// ══════════════════════════════════════════════════
+//  PROGRESS LINK
+// ══════════════════════════════════════════════════
+function copyProgressLink(){
+  var d={n:U.name,av:U.av,xp:U.xp,streak:U.streak,done:U.done,
+    cp:U.courseProgress,cxp:U.courseXP,wins:U.wins,
+    totalAnswered:U.totalAnswered,totalCorrect:U.totalCorrect,
+    level:U.level,goal:U.goal,lang:currentLang};
+  var encoded=btoa(encodeURIComponent(JSON.stringify(d)));
+  var url=location.href.split('?')[0]+'?lw='+encoded;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){toast(L.linkCopied||'🔗 Havola nusxalandi!');});
+  }else{
+    var t=document.createElement('textarea');
+    t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);
+    toast(L.linkCopied||'🔗 Havola nusxalandi!');
+  }
+}
+function loadFromLink(){
+  var m=location.search.match(/[?&]lw=([^&]+)/);
+  if(!m)return false;
+  try{
+    var d=JSON.parse(decodeURIComponent(atob(m[1])));
+    if(d.n)U.name=d.n;if(d.av)U.av=d.av;if(d.xp)U.xp=d.xp;
+    if(d.streak)U.streak=d.streak;if(d.done)U.done=d.done;
+    if(d.cp)Object.assign(U.courseProgress,d.cp);
+    if(d.cxp)Object.assign(U.courseXP,d.cxp);
+    if(d.wins)U.wins=d.wins;
+    if(d.totalAnswered)U.totalAnswered=d.totalAnswered;
+    if(d.totalCorrect)U.totalCorrect=d.totalCorrect;
+    if(d.level)U.level=d.level;if(d.goal)U.goal=d.goal;
+    if(d.lang){currentLang=d.lang;L=getLang(currentLang);}
+    return true;
+  }catch(e){return false;}
+}
+
+// ══════════════════════════════════════════════════
+//  LOGOUT
+// ══════════════════════════════════════════════════
+function logout(){
+  if(fbReady&&db&&U.id)db.ref('presence/'+U.id).remove();
+  U={id:null,name:"O'quvchi",av:"🦊",xp:0,streak:0,done:0,level:'middle',goal:'general',
+    daily:10,darkMode:false,notif:true,lang:currentLang,totalAnswered:0,totalCorrect:0,
+    wins:0,losses:0,draws:0,battleHistory:[],
+    courseProgress:{english:0,math:0,science:0,history:0,coding:0},
+    courseXP:{english:0,math:0,science:0,history:0,coding:0},
+    courseAcc:{english:[],math:[],science:[],history:[],coding:[]},
+    combo:0,maxCombo:0,lastSeen:Date.now()};
+  try{localStorage.removeItem('lw_v4');}catch(e){}
+  applyDark(false);go('splash');
+}
+
+// ══════════════════════════════════════════════════
+//  AI INPUT ENTER KEY
+// ══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',function(){
+  var inp=document.getElementById('ai-input');
+  if(inp){
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAIMsg();}
+    });
+  }
+});
+
+// ══════════════════════════════════════════════════
+//  PARTICLES
+// ══════════════════════════════════════════════════
+(function(){
+  var c=document.getElementById('fp');if(!c)return;
+  var colors=['#7C6AF5','#A855F7','#F0C040','#22D3A5','#F45757'];
+  for(var i=0;i<20;i++){
+    var d=document.createElement('div');d.className='fp';
+    var sz=Math.random()*6+3,col=colors[Math.floor(Math.random()*colors.length)];
+    d.style.cssText='width:'+sz+'px;height:'+sz+'px;background:'+col+';opacity:'+(Math.random()*.5+.2)+
+      ';left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;--fd:'+(Math.random()*6+4)+'s;--fdl:'+(Math.random()*3)+'s;border-radius:50%';
+    c.appendChild(d);
+  }
+  document.getElementById('sp-users').textContent='1,240+';
+  document.getElementById('sp-battles').textContent='5,830+';
+  document.getElementById('sp-online').textContent='24';
+})();
+
+// Simulate leaderboard
+setInterval(function(){
+  SIM_USERS.forEach(function(u){u.xp+=Math.floor(Math.random()*20)+2;});
+},15000);
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+(function(){
+  load();
+  var fromLink=loadFromLink();
+  applyDark(U.darkMode);
+  applyTranslations();
+  if(fromLink){syncUI();renderCoursesGrid();go('home');toast('✅ Progress yuklandi!');}
+  else if(!U.id){go('langsel');}
+  else{syncUI();go('home');}
+  initFB();
+})();
+</script>
+</body>
+</html>
